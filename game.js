@@ -1,9 +1,9 @@
 ﻿import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=6';
-import { createSoldier } from './soldier.js?v=6';
-import { createPost } from './post.js?v=6';
-import { decorate } from './decor.js?v=6';
+import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=7';
+import { createSoldier } from './soldier.js?v=7';
+import { createPost } from './post.js?v=7';
+import { decorate } from './decor.js?v=7';
 
 // ================= Grundgerüst =================
 const canvas = document.getElementById('c');
@@ -26,13 +26,15 @@ BASE_FOV = settings.fov;
 let CS2 = settings.aim === 'cs2';
 // Spray-Muster (rad): up = Schüsse nach oben, v = Steigung je Schuss, dann seitliches Pendeln (h Weite, f Tempo)
 const SPRAY = {
-  ar: { up: 9, v: 0.0105, h: 0.028, f: 0.42, ph: 0.3 },
-  ak: { up: 10, v: 0.0135, h: 0.042, f: 0.38, ph: -0.4 },
-  smg: { up: 8, v: 0.0065, h: 0.022, f: 0.55, ph: 0 },
-  grease: { up: 7, v: 0.008, h: 0.02, f: 0.5, ph: 0.6 },
-  pistol: { up: 4, v: 0.012, h: 0.012, f: 0.8, ph: 0 },
-  shotgun: { up: 1, v: 0, h: 0, f: 1, ph: 0 },
-  sniper: { up: 1, v: 0, h: 0, f: 1, ph: 0 },
+  // Wie in CS2: AK steigt stark (≈10 Schüsse) und zieht dann rechts→links, M4 ist ruhiger,
+  // MPs steigen wenig, Pistole trifft beim Tippen, Schrot hat festen Streukegel, Scharfschütze nur mit Zielfernrohr genau
+  ar:     { up: 8,  v: 0.0095, h: 0.026, f: 0.40, ph: 0.2 },   // M4A1: sanft, leicht links/rechts
+  ak:     { up: 10, v: 0.0140, h: 0.045, f: 0.33, ph: 1.4 },   // AK-47: stark hoch, dann kräftig nach rechts, dann links
+  smg:    { up: 7,  v: 0.0055, h: 0.020, f: 0.60, ph: 0 },     // Suomi: schnell, wenig Rückstoß
+  grease: { up: 6,  v: 0.0075, h: 0.018, f: 0.50, ph: 0.6 },   // Grease Gun: langsam & stabil
+  pistol: { up: 3,  v: 0.0150, h: 0.010, f: 0.80, ph: 0 },     // Pistole: spammen = ungenau
+  shotgun:{ up: 1,  v: 0, h: 0, f: 1, ph: 0 },
+  sniper: { up: 1,  v: 0, h: 0, f: 1, ph: 0 },
 };
 function applyQuality() {
   const q = settings.quality;
@@ -771,8 +773,11 @@ function tryFire(press) {
     if (w.bolt && !scopedS) sp = Math.max(sp, 0.09); // Noscope = Glück
     if (scopedS && spd < 1.2 && player.onGround) sp = 0.0003;
     const pat = SPRAY[w.key] || SPRAY.ar;
+    const adsK = player.ads > 0.7 && !w.bolt ? 0.8 : 1; // Visier (wie AUG/SG in CS2): etwas ruhiger
+    if (player.ads > 0.7 && !w.bolt && !w.pellets) sp *= 0.5;
     sprY = Math.min(n, pat.up) * pat.v * (1 - Math.max(0, n - pat.up) * 0) + (n > pat.up ? 0 : 0);
     sprX = n > pat.up ? Math.sin((n - pat.up) * pat.f + pat.ph) * pat.h : (n > 2 ? Math.sin(n * 0.9) * pat.h * 0.15 : 0);
+    sprX *= adsK; sprY *= adsK;
   }
   player.spreadAdd = Math.min(0.05, player.spreadAdd + w.recoil * 0.7);
   const dir = new THREE.Vector3(0, 0, -1);
@@ -1392,7 +1397,7 @@ function updatePlayer(dt) {
   for (const b of boxes) if (p.vel.y > 0 && p.pos.x > b.min.x && p.pos.x < b.max.x && p.pos.z > b.min.z && p.pos.z < b.max.z && p.pos.y + h > b.min.y && p.pos.y < b.min.y) { p.vel.y = 0; p.pos.y = b.min.y - h; }
   p.eyeH += ((p.crouch ? 1.1 : 1.65) - p.eyeH) * Math.min(1, dt * 12);
   // Zielen / Feuer
-  const canAds = rightDown && (!CS2 || w.bolt) && !p.reloading && !sprint && p.switching <= 0 && p.boltT <= 0.15 && nadeT <= 0;
+  const canAds = rightDown && !p.reloading && !sprint && p.switching <= 0 && p.boltT <= 0.15 && nadeT <= 0;
   p.ads += ((canAds ? 1 : 0) - p.ads) * Math.min(1, dt * w.adsTime);
   fireCD -= dt; if (mouseDown && w.auto) tryFire(false);
   if (p.reloading > 0) { p.reloading -= dt; if (p.reloading <= 0) { const need = w.mag - w.ammo, take = Math.min(need, w.res); w.ammo += take; w.res -= take; p.reloading = 0; updateAmmo(); } }
@@ -1464,7 +1469,7 @@ function updatePlayer(dt) {
   // Hülsen
   for (let i = casings.length - 1; i >= 0; i--) { const c = casings[i]; c.life -= dt; c.v.y -= 6 * dt; c.m.position.addScaledVector(c.v, dt * 0.35); c.m.rotation.x += c.spin.x * dt; c.m.rotation.y += c.spin.y * dt; if (c.life <= 0) { vmScene.remove(c.m); casings.splice(i, 1); if (Math.random() < 0.5) noiseHit(5000, 0.03, 0.05, 8, 0.1); } }
   // Fadenkreuz
-  const spr = CS2 ? 3 : (p.ads > 0.7 ? 0 : (w.spread * (spd > 1 ? 1.6 : 1) + p.spreadAdd) * 300 + 6);
+  const spr = CS2 ? 3 + (Math.hypot(p.vel.x, p.vel.z) > 1.2 ? 6 : 0) + (p.onGround ? 0 : 10) : (p.ads > 0.7 ? 0 : (w.spread * (spd > 1 ? 1.6 : 1) + p.spreadAdd) * 300 + 6);
   const cr = $('cross'); cr.style.opacity = p.ads > 0.6 || (sprint && !CS2) ? 0 : 1; cr.classList.toggle('cs', CS2);
   cr.children[0].style.top = (-spr - 9) + 'px'; cr.children[1].style.top = spr + 'px'; cr.children[2].style.left = (-spr - 9) + 'px'; cr.children[3].style.left = spr + 'px';
   const ad = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation); let tagTxt = '';
