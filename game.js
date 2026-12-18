@@ -1,9 +1,9 @@
 ﻿import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=13';
-import { createSoldier } from './soldier.js?v=13';
-import { createPost } from './post.js?v=13';
-import { decorate } from './decor.js?v=13';
+import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=14';
+import { createSoldier } from './soldier.js?v=14';
+import { createPost } from './post.js?v=14';
+import { decorate } from './decor.js?v=14';
 
 // ================= Grundgerüst =================
 const canvas = document.getElementById('c');
@@ -768,8 +768,8 @@ function tryFire(press) {
     const n = player.sprayN; player.sprayN++; player.sprayT = 0.32 + 60 / w.rpm;
     const scopedS = w.bolt && player.ads > 0.85;
     sp = (w.pellets ? w.spread : n === 0 ? 0.0006 : w.spread * 0.18) * (player.crouch ? 0.75 : 1);
-    if (spd > 1.2) sp += Math.min(1, (spd - 1.2) / 4) * (w.pellets ? 0.03 : w.key === 'pistol' ? 0.035 : 0.09);
-    if (!player.onGround) sp += 0.16;
+    if (spd > 1.2) sp += Math.min(1, (spd - 1.2) / 4) * (w.pellets ? 0.02 : w.key === 'pistol' ? 0.018 : 0.035);
+    if (!player.onGround) sp += 0.07;
     if (w.bolt && !scopedS) sp = Math.max(sp, 0.09); // Noscope = Glück
     if (scopedS && spd < 1.2 && player.onGround) sp = 0.0003;
     const pat = SPRAY[w.key] || SPRAY.ar;
@@ -813,8 +813,8 @@ function shoot(shooter, origin, dir, dmg, headMul, isPlayer, range = 1) {
   for (const s of soldiers) {
     if (!s.alive || s === shooter || s.team === shooter.team) continue;
     const base = s.pos.y, cr = s.isPlayer && s.crouch ? 0.65 : 1;
-    const bodyB = { min: new THREE.Vector3(s.pos.x - 0.3, base, s.pos.z - 0.3), max: new THREE.Vector3(s.pos.x + 0.3, base + 1.45 * cr, s.pos.z + 0.3) };
-    const headB = { min: new THREE.Vector3(s.pos.x - 0.16, base + 1.45 * cr, s.pos.z - 0.16), max: new THREE.Vector3(s.pos.x + 0.16, base + 1.85 * cr, s.pos.z + 0.16) };
+    const bodyB = { min: new THREE.Vector3(s.pos.x - 0.38, base, s.pos.z - 0.38), max: new THREE.Vector3(s.pos.x + 0.38, base + 1.48 * cr, s.pos.z + 0.38) };
+    const headB = { min: new THREE.Vector3(s.pos.x - 0.2, base + 1.48 * cr, s.pos.z - 0.2), max: new THREE.Vector3(s.pos.x + 0.2, base + 1.92 * cr, s.pos.z + 0.2) };
     let t = rayBox(origin, dir, headB, best); if (t >= 0 && t < best) { best = t; victim = s; head = true; }
     t = rayBox(origin, dir, bodyB, best); if (t >= 0 && t < best) { best = t; victim = s; head = false; }
   }
@@ -1609,5 +1609,5 @@ let hurtFlash = 0;
 let post = null;
 try { post = createPost(renderer, scene, camera, vmScene, vmCam); } catch (e) { console.warn('Nachbearbeitung aus', e); }
 addEventListener('resize', () => { if (post) post.setSize(innerWidth, innerHeight); });
-if (location.hash === '#autotest') window.__wf = { bots, soldiers, NET, score, player, ALL, kill, damage, camera, get now() { return now; }, rd(v) { rightDown = v; } };
+if (location.hash === '#autotest') window.__wf = { bots, soldiers, NET, score, player, ALL, kill, damage, camera, get now() { return now; }, rd(v) { rightDown = v; }, shoot, rayWorld };
 loop();
