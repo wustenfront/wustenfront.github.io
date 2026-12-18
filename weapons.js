@@ -437,12 +437,17 @@ export async function applyModels(ALL, base = 'models/') {
     // ---- Zielvisiere & Anbauteile ----
     const muzzleZ = b2.min.z + off.z, boreAbs = boreY + off.y;
     if (OPTIC[key]) {
-      const top = b2.max.y + off.y, sightH = 0.1;
-      const lift = sightH - 0.045 - top; wrap.position.y += lift; // Waffe unter das Visier schieben
+      // Höhe der Waffe genau unter dem Visier messen (nicht die höchste Stelle der ganzen Waffe) -> Visier sitzt auf
+      // Visier auf das Gehäuse: ca. 40 % der Waffenlänge von hinten (Mündung ist -z)
+      const sZ = b2.max.z - (b2.max.z - b2.min.z) * ({ ar: 0.4, ak: 0.42, smg: 0.45, grease: 0.42, shotgun: 0.42 }[key] ?? 0.4);
+      const under = P2.filter(p => Math.abs(p.z - sZ) < 0.035 && Math.abs(p.x - (b2.min.x + b2.max.x) / 2) < 0.02);
+      const top = (under.length ? Math.max(...under.map(p => p.y)) : b2.max.y) + off.y, sightH = 0.1;
+      const baseD = { reflex: 0.044, prism: 0.039, tube: 0.042 }[OPTIC[key]] ?? 0.045;
+      const lift = sightH - baseD - top + 0.002; wrap.position.y += lift; // Waffe unter das Visier schieben
       for (const k of ['rhHome', 'lhHome']) m[k].y += lift; m.rhand.position.copy(m.rhHome); m.lhand.position.copy(m.lhHome);
       m.flash.position.y += lift;
       const holo = OPTIC[key] !== 'tube';
-      const sight = makeOptic(OPTIC[key]); sight.position.set(0, sightH, grip.z + off.z - (holo ? 0.08 : 0.06)); m.g.add(sight);
+      const sight = makeOptic(OPTIC[key]); sight.position.set(0, sightH, sZ + off.z); m.g.add(sight);
       m.sightY = sightH; m.adsZ = { reflex: -0.18, prism: -0.25, tube: -0.29 }[OPTIC[key]] ?? -0.2;
     }
 
