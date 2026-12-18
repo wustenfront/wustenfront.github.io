@@ -1,9 +1,9 @@
 ﻿import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=8';
-import { createSoldier } from './soldier.js?v=8';
-import { createPost } from './post.js?v=8';
-import { decorate } from './decor.js?v=8';
+import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=9';
+import { createSoldier } from './soldier.js?v=9';
+import { createPost } from './post.js?v=9';
+import { decorate } from './decor.js?v=9';
 
 // ================= Grundgerüst =================
 const canvas = document.getElementById('c');
@@ -1397,7 +1397,7 @@ function updatePlayer(dt) {
   for (const b of boxes) if (p.vel.y > 0 && p.pos.x > b.min.x && p.pos.x < b.max.x && p.pos.z > b.min.z && p.pos.z < b.max.z && p.pos.y + h > b.min.y && p.pos.y < b.min.y) { p.vel.y = 0; p.pos.y = b.min.y - h; }
   p.eyeH += ((p.crouch ? 1.1 : 1.65) - p.eyeH) * Math.min(1, dt * 12);
   // Zielen / Feuer
-  const canAds = rightDown && !p.reloading && !sprint && p.switching <= 0 && p.boltT <= 0.15 && nadeT <= 0;
+  const canAds = rightDown && (!CS2 || (w.key !== 'pistol' && !w.pellets)) && !p.reloading && !sprint && p.switching <= 0 && p.boltT <= 0.15 && nadeT <= 0;
   p.ads += ((canAds ? 1 : 0) - p.ads) * Math.min(1, dt * w.adsTime);
   fireCD -= dt; if (mouseDown && w.auto) tryFire(false);
   if (p.reloading > 0) { p.reloading -= dt; if (p.reloading <= 0) { const need = w.mag - w.ammo, take = Math.min(need, w.res); w.ammo += take; w.res -= take; p.reloading = 0; updateAmmo(); } }
@@ -1422,8 +1422,10 @@ function updatePlayer(dt) {
   const breath = scoped ? new THREE.Vector2(Math.sin(now * 0.9) * 0.0015, Math.sin(now * 1.7) * 0.001) : new THREE.Vector2();
   camera.position.set(p.pos.x, p.pos.y + p.eyeH + Math.abs(Math.sin(p.bobT)) * 0.05 * bobA - landKick * 0.08, p.pos.z);
   camera.rotation.set(p.pitch + p.punchS + breath.y + (Math.random() - .5) * camShake * 0.06, p.yaw + p.punchSY + breath.x + (Math.random() - .5) * camShake * 0.06, Math.sin(p.bobT) * 0.005 * bobA - side * 0.012 * (1 - p.ads), 'YXZ');
-  camera.fov += ((BASE_FOV + (w.adsFov - BASE_FOV) * (vm.scoped ? (p.ads > 0.85 ? 1 : p.ads * 0.25) : p.ads) + (sprint ? 7 : 0)) - camera.fov) * Math.min(1, dt * 14); camera.updateProjectionMatrix();
-  $('scope').style.display = scoped ? 'block' : 'none'; vm.g.visible = !scoped;
+  camera.fov += ((BASE_FOV + ((CS2 && !vm.scoped ? 42 : w.adsFov) - BASE_FOV) * (vm.scoped || CS2 ? (p.ads > 0.85 ? 1 : p.ads * 0.25) : p.ads) + (sprint ? 7 : 0)) - camera.fov) * Math.min(1, dt * 14); camera.updateProjectionMatrix();
+  // CS2-Visier: Rechtsklick blendet ein rundes Zielfernrohr ein (wie AUG/SG 553), Waffe verschwindet
+  const augS = CS2 && !vm.scoped && p.ads > 0.85;
+  $('scope').style.display = scoped ? 'block' : 'none'; $('aug').style.display = augS ? 'block' : 'none'; vm.g.visible = !scoped && !augS;
   // ---- Ansichtsmodell ----
   vmKick = Math.max(0, vmKick - dt * (w.bolt ? 6 : 16));
   swayX *= Math.pow(0.0008, dt); swayY *= Math.pow(0.0008, dt);
@@ -1605,5 +1607,5 @@ let hurtFlash = 0;
 let post = null;
 try { post = createPost(renderer, scene, camera, vmScene, vmCam); } catch (e) { console.warn('Nachbearbeitung aus', e); }
 addEventListener('resize', () => { if (post) post.setSize(innerWidth, innerHeight); });
-if (location.hash === '#autotest') window.__wf = { bots, soldiers, NET, score, player, ALL, kill, damage, camera, get now() { return now; } };
+if (location.hash === '#autotest') window.__wf = { bots, soldiers, NET, score, player, ALL, kill, damage, camera, get now() { return now; }, rd(v) { rightDown = v; } };
 loop();
