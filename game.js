@@ -1,9 +1,9 @@
 ﻿import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=7';
-import { createSoldier } from './soldier.js?v=7';
-import { createPost } from './post.js?v=7';
-import { decorate } from './decor.js?v=7';
+import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=8';
+import { createSoldier } from './soldier.js?v=8';
+import { createPost } from './post.js?v=8';
+import { decorate } from './decor.js?v=8';
 
 // ================= Grundgerüst =================
 const canvas = document.getElementById('c');
@@ -41,7 +41,7 @@ function applyQuality() {
   // -1 = KARTOFFEL: winzige Auflösung, pixelig, keine Schatten/Effekte, kurze Sicht
   renderer.setPixelRatio(q < 0 ? 0.3 : Math.min(devicePixelRatio, q === 0 ? 1 : 1.5));
   renderer.domElement.style.imageRendering = q < 0 ? 'pixelated' : '';
-  if (scene.fog) { scene.fog.near = q < 0 ? 15 : (scene.fog.userData.n ??= scene.fog.near); scene.fog.far = q < 0 ? 55 : (scene.fog.userData.f ??= scene.fog.far); if (q >= 0 && scene.fog.userData.n !== undefined) { scene.fog.near = scene.fog.userData.n; scene.fog.far = scene.fog.userData.f; } }
+  if (scene.fog && scene.fog.near !== undefined) { const F = scene.fog; if (F._n === undefined) { F._n = F.near; F._f = F.far; } F.near = q < 0 ? 15 : F._n; F.far = q < 0 ? 55 : F._f; }
   scene.traverse(o => { if (o.isMesh && o.material) [].concat(o.material).forEach(m => { if (m.userData.map === undefined) m.userData.map = m.map || null; m.map = q < 0 ? null : m.userData.map; m.flatShading = q < 0; }); if (o.isInstancedMesh) o.visible = q >= 0 || o.count < 20; });
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = q > 0; renderer.toneMappingExposure = q < 0 ? 1.15 : renderer.toneMappingExposure;
