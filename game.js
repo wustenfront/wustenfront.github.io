@@ -1,9 +1,9 @@
 ﻿import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=12';
-import { createSoldier } from './soldier.js?v=12';
-import { createPost } from './post.js?v=12';
-import { decorate } from './decor.js?v=12';
+import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=13';
+import { createSoldier } from './soldier.js?v=13';
+import { createPost } from './post.js?v=13';
+import { decorate } from './decor.js?v=13';
 
 // ================= Grundgerüst =================
 const canvas = document.getElementById('c');
@@ -1552,7 +1552,9 @@ function solveVmArm(A, hand, dt, snap) {
 let vmArmsSnap = true;
 function updateVmArms(vm) {
   const on = vm.g.visible && player.alive;
-  vmArms.R.g.visible = on; vmArms.L.g.visible = on && !vm.oneHand; vm.lhand.visible = !vm.oneHand;
+  // Beim Zielen Hände ausblenden, damit nichts vor dem Visier hängt
+  const aimHide = player.ads > 0.6;
+  vmArms.R.g.visible = on && !aimHide; vmArms.L.g.visible = on && !vm.oneHand && !aimHide; vm.lhand.visible = !vm.oneHand && !aimHide; vm.rhand.visible = !aimHide;
   if (!on) { vmArmsSnap = true; return; }
   solveVmArm(vmArms.R, vm.rhand, 1 / 60, vmArmsSnap);
   if (!vm.oneHand) solveVmArm(vmArms.L, vm.lhand, 1 / 60, vmArmsSnap);
