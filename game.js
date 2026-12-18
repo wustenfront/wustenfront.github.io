@@ -1,9 +1,9 @@
 ﻿import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=10';
-import { createSoldier } from './soldier.js?v=10';
-import { createPost } from './post.js?v=10';
-import { decorate } from './decor.js?v=10';
+import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=11';
+import { createSoldier } from './soldier.js?v=11';
+import { createPost } from './post.js?v=11';
+import { decorate } from './decor.js?v=11';
 
 // ================= Grundgerüst =================
 const canvas = document.getElementById('c');
@@ -1422,9 +1422,9 @@ function updatePlayer(dt) {
   const breath = scoped ? new THREE.Vector2(Math.sin(now * 0.9) * 0.0015, Math.sin(now * 1.7) * 0.001) : new THREE.Vector2();
   camera.position.set(p.pos.x, p.pos.y + p.eyeH + Math.abs(Math.sin(p.bobT)) * 0.05 * bobA - landKick * 0.08, p.pos.z);
   camera.rotation.set(p.pitch + p.punchS + breath.y + (Math.random() - .5) * camShake * 0.06, p.yaw + p.punchSY + breath.x + (Math.random() - .5) * camShake * 0.06, Math.sin(p.bobT) * 0.005 * bobA - side * 0.012 * (1 - p.ads), 'YXZ');
-  camera.fov += ((BASE_FOV + ((!vm.scoped && w.key !== 'pistol' && !w.pellets ? 42 : w.adsFov) - BASE_FOV) * (vm.scoped || (w.key !== 'pistol' && !w.pellets) ? (p.ads > 0.85 ? 1 : p.ads * 0.25) : p.ads) + (sprint ? 7 : 0)) - camera.fov) * Math.min(1, dt * 14); camera.updateProjectionMatrix();
+  camera.fov += ((BASE_FOV + (w.adsFov - BASE_FOV) * (vm.scoped ? (p.ads > 0.85 ? 1 : p.ads * 0.25) : p.ads) + (sprint ? 7 : 0)) - camera.fov) * Math.min(1, dt * 14); camera.updateProjectionMatrix();
   // CS2-Visier: Rechtsklick blendet ein rundes Zielfernrohr ein (wie AUG/SG 553), Waffe verschwindet
-  const augS = !vm.scoped && p.ads > 0.85 && w.key !== 'pistol' && !w.pellets;
+  const augS = false; // keine Extra-Ansicht – man schaut durch das Visier auf der Waffe
   $('scope').style.display = scoped ? 'block' : 'none'; $('aug').style.display = augS ? 'block' : 'none'; vm.g.visible = !scoped && !augS;
   // ---- Ansichtsmodell ----
   vmKick = Math.max(0, vmKick - dt * (w.bolt ? 6 : 16));
