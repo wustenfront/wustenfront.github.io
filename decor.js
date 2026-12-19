@@ -1,4 +1,4 @@
-﻿import * as THREE from 'three';
+import * as THREE from 'three';
 
 // ================= Map-Details, Deko, Atmosphäre =================
 
@@ -20,10 +20,10 @@ function tex(size, draw, rep = 1, srgb = true) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
-export function decorate(scene, { box, boxes, M, mapId = 'dorf' }) {
+export function decorate(scene, { box, boxes, precise, M, mapId = 'dorf' }) {
   const DORF = mapId === 'dorf';
   const add = (m, cast = true) => { m.castShadow = cast; m.receiveShadow = true; scene.add(m); return m; };
-  const solid = (x, z, w, d, h, y = 0) => boxes.push({ min: new THREE.Vector3(x - w / 2, y, z - d / 2), max: new THREE.Vector3(x + w / 2, y + h, z + d / 2) });
+  const solid = (x, z, w, d, h, objs) => boxes.push(precise({ min: new THREE.Vector3(x - w / 2, 0, z - d / 2), max: new THREE.Vector3(x + w / 2, h, z + d / 2) }, objs));
   const mesh = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return add(m); };
 
   // ---- Reliefstruktur für Wände & Sand ----
@@ -93,14 +93,14 @@ export function decorate(scene, { box, boxes, M, mapId = 'dorf' }) {
     p(new THREE.BoxGeometry(0.1, 0.3, 1.5), metal, 2.12, 0.6, 0); p(new THREE.BoxGeometry(0.1, 0.3, 1.5), metal, -2.12, 0.6, 0);
     for (const [wx, wz] of [[1.35, 0.85], [-1.35, 0.85], [1.35, -0.85], [-1.35, -0.85]]) { const wh = p(new THREE.CylinderGeometry(0.38, 0.38, 0.28, 16), tire, wx, 0.3, wz); wh.rotation.x = Math.PI / 2; wh.rotation.z = Math.random() * 0.3; }
     g.rotation.z = (Math.random() - .5) * 0.05; scene.add(g);
-    if (alongX) solid(x, z, 4.3, 1.9, 1.7); else solid(x, z, 1.9, 4.3, 1.7);
+    if (alongX) solid(x, z, 4.3, 1.9, 1.7, [g]); else solid(x, z, 1.9, 4.3, 1.7, [g]);
   }
   if (DORF) { car(-12, -7, true, 0x8aa0b0); car(12, 7, true, 0xd8c8a0); }
 
   // ---- Reifenstapel ----
   for (const [x, z] of DORF ? [[-26, -20], [26, 20], [-4, 26], [4, -26]] : mapId === 'hafen' ? [[-31, -19], [31, 19]] : [[-30, 2.5], [30, -2.5]]) {
-    for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.16, 8, 18), tire); t.rotation.x = Math.PI / 2; t.position.set(x + (Math.random() - .5) * 0.1, 0.16 + i * 0.3, z); add(t); }
-    solid(x, z, 1.1, 1.1, 0.95);
+    const ts = []; for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.16, 8, 18), tire); t.rotation.x = Math.PI / 2; t.position.set(x + (Math.random() - .5) * 0.1, 0.16 + i * 0.3, z); add(t); ts.push(t); }
+    solid(x, z, 1.1, 1.1, 0.95, ts);
   }
 
   // ---- Strommasten mit Kabeln ----
@@ -108,7 +108,7 @@ export function decorate(scene, { box, boxes, M, mapId = 'dorf' }) {
   for (const z of DORF ? [-30, 30] : []) for (const x of [-24, -8, 8, 24]) {
     const pm = mesh(new THREE.CylinderGeometry(0.1, 0.13, 7, 8), pole, x, 3.5, z); poles.push(pm.position.clone().setY(6.6));
     mesh(new THREE.BoxGeometry(1.4, 0.1, 0.1), pole, x, 6.5, z);
-    solid(x, z, 0.3, 0.3, 7);
+    solid(x, z, 0.3, 0.3, 7, [pm]);
   }
   for (let i = 0; i < poles.length - 1; i++) {
     const a = poles[i], b = poles[i + 1]; if (a.z !== b.z) continue;
@@ -126,14 +126,14 @@ export function decorate(scene, { box, boxes, M, mapId = 'dorf' }) {
     const geo = new THREE.PlaneGeometry(7, 5, 14, 10); geo.rotateX(-Math.PI / 2);
     const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 3.5, v = p.getZ(i) / 2.5; p.setY(i, -Math.max(0, 1 - u * u) * Math.max(0, 1 - v * v) * 0.5); }
     geo.computeVertexNormals(); const n = new THREE.Mesh(geo, netM); n.position.set(x, 3.1, z); n.castShadow = true; scene.add(n); nets.push(n);
-    for (const [a, b] of [[-3.4, -2.4], [3.4, -2.4], [-3.4, 2.4], [3.4, 2.4]]) { mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.1, 6), pole, x + a, 1.55, z + b); solid(x + a, z + b, 0.15, 0.15, 3.1); }
+    for (const [a, b] of [[-3.4, -2.4], [3.4, -2.4], [-3.4, 2.4], [3.4, 2.4]]) solid(x + a, z + b, 0.15, 0.15, 3.1, [mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.1, 6), pole, x + a, 1.55, z + b)]);
   }
 
   // ---- Fahnen an den Spawns ----
   const flags = [];
   for (const [z, col] of [[31.5, '#2f7dff'], [-31.5, '#ff3b30']]) {
     for (const x of [-12, 12]) {
-      mesh(new THREE.CylinderGeometry(0.06, 0.06, 6, 8), metal, x, 3, z); solid(x, z, 0.2, 0.2, 6);
+      solid(x, z, 0.2, 0.2, 6, [mesh(new THREE.CylinderGeometry(0.06, 0.06, 6, 8), metal, x, 3, z)]);
       const ft = tex(64, (c, s) => { c.fillStyle = col; c.fillRect(0, 0, s, s); c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(s / 2, s / 2, s / 5, 0, 7); c.fill(); });
       const fg = new THREE.PlaneGeometry(1.8, 1.1, 12, 4); fg.translate(0.9, 0, 0);
       const f = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: ft, side: THREE.DoubleSide, roughness: 0.9 })); f.position.set(x + 0.06, 5.3, z); f.castShadow = true; scene.add(f);

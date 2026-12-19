@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=18';
-import { createSoldier } from './soldier.js?v=18';
-import { createPost } from './post.js?v=18';
-import { decorate } from './decor.js?v=18';
+import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=19';
+import { createSoldier } from './soldier.js?v=19';
+import { createPost } from './post.js?v=19';
+import { decorate } from './decor.js?v=19';
 
 // ================= Grundgerüst =================
 const canvas = document.getElementById('c');
@@ -153,6 +153,12 @@ const MAP = 34;
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), M.sand);
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; world.add(ground);
 
+// Schüsse prüfen bei runden/schrägen Sachen die sichtbare Form (objs) statt des eckigen Kastens, sonst gibt es unsichtbare Wände
+function precise(b, objs) {
+  b.objs = []; const bb = new THREE.Box3();
+  for (const o of objs) { o.updateWorldMatrix(true, true); o.traverse(m => { if (m.isMesh) b.objs.push(m); }); bb.expandByObject(o); }
+  b.ray = { min: bb.min, max: bb.max }; return b;
+}
 function box(x, z, w, d, h, mat, y = 0, solid = true) {
   const geo = new THREE.BoxGeometry(w, h, d);
   // UVs an Weltgröße anpassen, damit Texturen nicht gestreckt werden
@@ -255,10 +261,17 @@ box(15, 26, 0.8, 6, 2.8, M.wall); box(-15, -26, 0.8, 6, 2.8, M.wall);
   [[-4, -8], [4, 8], [-28, -27], [28, 27], [-24, 6], [24, -6], [14, 25], [-14, -25]].forEach(([x, z]) => crate(x, z));
   // ausgebrannte Autos
   const burnt = new THREE.MeshStandardMaterial({ color: 0x2b2622, roughness: 0.9, metalness: 0.3 });
-  for (const [x, z, a] of [[-10, 8, 0.3], [11, -9, -0.2], [-28, -12, 1.5], [28, 12, 1.4]]) { const c = box(x, z, 4, 1.8, 1.1, burnt); c.rotation.y = a; const top = box(x, z, 2, 1.6, 0.6, burnt, 1.1, false); top.rotation.y = a; }
+  for (const [x, z, a] of [[-10, 8, 0.3], [11, -9, -0.2], [-28, -12, 1.5], [28, 12, 1.4]]) {
+    const c = box(x, z, 4, 1.8, 1.1, burnt, 0, false); c.rotation.y = a; const top = box(x, z, 2, 1.6, 0.6, burnt, 1.1, false); top.rotation.y = a;
+    // Kollision aus kleinen Stücken entlang der gedrehten Längsachse
+    const co = Math.cos(a), si = Math.sin(a), ac = Math.abs(co), as = Math.abs(si);
+    const part = (o, hl, hw, y0, y1, vis) => { const px = x + co * o, pz = z - si * o, hx = hl * ac + hw * as, hz = hl * as + hw * ac; boxes.push(precise({ min: new THREE.Vector3(px - hx, y0, pz - hz), max: new THREE.Vector3(px + hx, y1, pz + hz) }, [vis])); };
+    for (const o of [-1.6, -0.8, 0, 0.8, 1.6]) part(o, 0.4, 0.9, 0, 1.1, c);
+    for (const o of [-0.6, 0, 0.6]) part(o, 0.4, 0.8, 1.1, 1.7, top);
+  }
   // tote Bäume
   const treeM = new THREE.MeshStandardMaterial({ color: 0x4a3b2c, roughness: 1 });
-  for (const [x, z] of [[-30, -30], [30, 30], [-2, 30], [2, -30], [-31, 20], [31, -20]]) { const g = new THREE.Group(); g.position.set(x, 0, z); const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.3, 5, 7), treeM); tr.position.y = 2.5; g.add(tr); for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 2, 5), treeM); b.position.set(0, 3 + i * 0.5, 0); b.rotation.set(0.9, i * 1.7, 0); b.translateY(0.9); g.add(b); } g.traverse(o => o.castShadow = true); scene.add(g); boxes.push({ min: new THREE.Vector3(x - .3, 0, z - .3), max: new THREE.Vector3(x + .3, 5, z + .3) }); }
+  for (const [x, z] of [[-30, -30], [30, 30], [-2, 30], [2, -30], [-31, 20], [31, -20]]) { const g = new THREE.Group(); g.position.set(x, 0, z); const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.3, 5, 7), treeM); tr.position.y = 2.5; g.add(tr); for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 2, 5), treeM); b.position.set(0, 3 + i * 0.5, 0); b.rotation.set(0.9, i * 1.7, 0); b.translateY(0.9); g.add(b); } g.traverse(o => o.castShadow = true); scene.add(g); boxes.push(precise({ min: new THREE.Vector3(x - .3, 0, z - .3), max: new THREE.Vector3(x + .3, 5, z + .3) }, [g])); }
 }
 
 // Deko: Palmen, Fässer, Steine (ohne/kleine Kollision)
@@ -268,17 +281,18 @@ function palm(x, z) {
   const g = new THREE.Group(); g.position.set(x, 0, z);
   let px = 0, py = 0; const bend = (Math.random() - .5) * 0.3;
   for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.17 - i * 0.01, 0.2 - i * 0.01, 0.9, 7), palmTrunk); s.position.set(px, py + 0.45, 0); s.rotation.z = bend * i * 0.4; s.castShadow = true; g.add(s); py += 0.88; px -= Math.sin(bend * i * 0.4) * 0.88; }
+  const trunk = g.children.slice();
   for (let i = 0; i < 9; i++) {
     const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 3.2, 1, 4), palmLeaf);
     const p = leaf.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const yy = p.getY(k); p.setZ(k, -((yy + 1.6) ** 2) * 0.12); }
     leaf.geometry.translate(0, 1.6, 0); leaf.geometry.computeVertexNormals();
     leaf.position.set(px, py, 0); leaf.rotation.set(-1.1, i / 9 * Math.PI * 2, 0, 'YXZ'); leaf.castShadow = true; g.add(leaf);
   }
-  scene.add(g); boxes.push({ min: new THREE.Vector3(x - .25, 0, z - .25), max: new THREE.Vector3(x + .25, 6, z + .25) });
+  scene.add(g); boxes.push(precise({ min: new THREE.Vector3(x - .25, 0, z - .25), max: new THREE.Vector3(x + .25, 6, z + .25) }, trunk));
 }
 if (MAPID === 'dorf') [[-30, -30], [30, 30], [-30, 25], [31, -24], [-6, -30], [6, 30], [24, 4], [-24, -4]].forEach(p => palm(...p));
 const barrelM = [0x9b2c1f, 0x2a5a8a, 0x4b5a2a].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0.5 }));
-function barrel(x, z) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.25, 16), barrelM[(Math.random() * 3) | 0]); b.position.set(x, 0.625, z); b.castShadow = b.receiveShadow = true; scene.add(b); boxes.push({ min: new THREE.Vector3(x - .42, 0, z - .42), max: new THREE.Vector3(x + .42, 1.25, z + .42) }); }
+function barrel(x, z) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.25, 16), barrelM[(Math.random() * 3) | 0]); b.position.set(x, 0.625, z); b.castShadow = b.receiveShadow = true; scene.add(b); boxes.push(precise({ min: new THREE.Vector3(x - .42, 0, z - .42), max: new THREE.Vector3(x + .42, 1.25, z + .42) }, [b])); }
 ({ dorf: [[-16, -2.2], [16, 2.2], [-5, -18], [5, 18], [-23, 10], [23, -10], [-29, 12], [29, -12]], hafen: [[-17, -9.5], [17, 9.5], [-3, 17], [3, -17], [-31, -6], [31, 6], [-24, 28], [24, -28]], ruinen: [[-3, -14], [3, 14], [-22, 0], [22, 0], [-31, 10], [31, -10]] })[MAPID].forEach(p => barrel(...p));
 const rockM = new THREE.MeshStandardMaterial({ color: 0xa88a63, roughness: 1, flatShading: true });
 for (let i = 0; i < 40; i++) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2 + Math.random() * 0.4, 0), rockM); r.position.set((Math.random() - .5) * 66, 0.05, (Math.random() - .5) * 66); r.scale.y = 0.5; r.rotation.y = Math.random() * 6; r.castShadow = r.receiveShadow = true; scene.add(r); }
@@ -288,7 +302,7 @@ for (let i = 0; i < 40; i++) { const r = new THREE.Mesh(new THREE.DodecahedronGe
   for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = 110 + Math.random() * 40; const h = 15 + Math.random() * 25; const m = new THREE.Mesh(new THREE.ConeGeometry(25 + Math.random() * 20, h, 6), mm); m.position.set(Math.cos(a) * r, h / 2 - 2, Math.sin(a) * r); m.rotation.y = Math.random(); scene.add(m); }
 }
 
-const ambient = decorate(scene, { box, boxes, M, MAP, renderer, mapId: MAPID });
+const ambient = decorate(scene, { box, boxes, precise, M, MAP, renderer, mapId: MAPID });
 function updateAmbient(dt) { ambient.update(dt, camera); }
 
 // ---------- Kollision & Strahlen ----------
@@ -321,14 +335,22 @@ function rayBox(o, d, b, maxT) {
   }
   return t0;
 }
+const rayC = new THREE.Raycaster();
 function rayWorld(o, d, maxT) {
   let best = maxT, hitB = null;
-  for (const b of boxes) { const t = rayBox(o, d, b, best); if (t >= 0 && t < best) { best = t; hitB = b; } }
+  for (const b of boxes) { let t = rayBox(o, d, b.ray || b, best);
+    if (t >= 0 && b.objs) { // sichtbare Form prüfen
+      rayC.set(o, d); rayC.far = best; const h = rayC.intersectObjects(b.objs, false)[0];
+      t = h ? h.distance : -1; if (h) b.hitN = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+    }
+    if (t >= 0 && t < best) { best = t; hitB = b; }
+  }
   if (o.y + d.y * best < 0 || (d.y < 0 && -o.y / d.y < best)) { const t = -o.y / d.y; if (t > 0 && t < best) { best = t; hitB = 'ground'; } }
   return { t: best, box: hitB };
 }
 function boxNormal(p, b) {
   if (b === 'ground') return new THREE.Vector3(0, 1, 0);
+  if (b.objs && b.hitN) return b.hitN.clone();
   const e = 0.02, n = new THREE.Vector3();
   if (Math.abs(p.x - b.min.x) < e) n.x = -1; else if (Math.abs(p.x - b.max.x) < e) n.x = 1;
   else if (Math.abs(p.z - b.min.z) < e) n.z = -1; else if (Math.abs(p.z - b.max.z) < e) n.z = 1;
@@ -1721,5 +1743,5 @@ try { post = createPost(renderer, scene, camera, vmScene, vmCam); } catch (e) { 
 addEventListener('resize', () => { if (post) post.setSize(innerWidth, innerHeight); });
 // Für das CrazyGames-Paket (crazy.js): Spielzustand lesen, Ton stummschalten
 window.WF = { get started() { return started; }, get gameOver() { return gameOver; }, get paused() { return started && !gameOver && !locked && !NET.role; }, get code() { return NET.code; }, get role() { return NET.role; }, mute(on) { if (master) master.gain.value = on ? 0 : settings.vol; } };
-if (location.hash === '#autotest') window.__wf = { bots, soldiers, NET, score, player, ALL, kill, damage, camera, get now() { return now; }, rd(v) { rightDown = v; }, shoot, rayWorld };
+if (location.hash === '#autotest') window.__wf = { scene, boxes, THREE, MAPID, bots, soldiers, NET, score, player, ALL, kill, damage, camera, get now() { return now; }, rd(v) { rightDown = v; }, shoot, rayWorld };
 loop();
