@@ -170,7 +170,7 @@ canvas#c{display:block;width:100%;height:100%}
 <div id="menu">
   <div class="left">
     <h1>WÜSTEN<br>FRONT</h1>
-    <div class="tagline">TEAM-DEATHMATCH · 5 GEGEN 5</div>
+    <div class="tagline" id="tagline">TEAM-DEATHMATCH · 5 GEGEN 5</div>
     <p id="sub">Das erste Team mit 40 Abschüssen gewinnt.</p>
     <button class="btn" id="play">SPIELEN</button>
     <p id="lockmsg"></p>
@@ -182,6 +182,12 @@ canvas#c{display:block;width:100%;height:100%}
       <div id="mproom"><div><small>RAUM-CODE</small><span class="code"></span></div><button id="mpcopy">LINK KOPIEREN</button></div>
       <p id="mpstat">Spiel mit Freunden: Einer erstellt einen Raum, die anderen geben den Code ein.</p><span id="mpn"></span>
     </div>
+
+    <div class="sec">TEAM &amp; BOTS</div>
+    <div class="set">Dein Team <div class="seg" id="teamsel"><button data-v="a">AUTOMATISCH</button><button data-v="b">BLAU</button><button data-v="r">ROT</button></div><b></b></div>
+    <label class="set">Bots in deinem Team <input type="range" id="bown" min="0" max="10" step="1"> <b id="bownv"></b></label>
+    <label class="set">Bots bei den Gegnern <input type="range" id="benemy" min="0" max="10" step="1"> <b id="benemyv"></b></label>
+    <div class="set">Bot-Stärke <div class="seg" id="diff"><button data-v="0">LEICHT</button><button data-v="1">NORMAL</button><button data-v="2">SCHWER</button></div><b></b></div>
 
     <div class="sec">KARTE</div>
     <div class="maps" id="mapsel">
@@ -207,7 +213,6 @@ canvas#c{display:block;width:100%;height:100%}
     <label class="set">Lautstärke <input type="range" id="vol" min="0" max="1.5" step="0.05"> <b id="volv"></b></label>
     <div class="set">Grafik <div class="seg" id="qual"><button data-v="-1">KARTOFFEL</button><button data-v="0">NIEDRIG</button><button data-v="1">MITTEL</button><button data-v="2">HOCH</button></div><b></b></div>
     <div class="set">Zielen <div class="seg" id="aim"><button data-v="1">WIE CS2</button><button data-v="0">MIT VISIER</button></div><b></b></div>
-    <div class="set">Bot-Stärke <div class="seg" id="diff"><button data-v="0">LEICHT</button><button data-v="1">NORMAL</button><button data-v="2">SCHWER</button></div><b></b></div>
 
     <div class="sec">STEUERUNG</div>
     <div class="keys">
@@ -224,6 +229,6 @@ canvas#c{display:block;width:100%;height:100%}
 </div>
 <div id="loading"><h1>WÜSTENFRONT</h1><div class="bar"><i></i></div></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script type="module" src="game.js?v=16"></script>
+<script type="module" src="game.js?v=17"></script>
 </body>
 </html>

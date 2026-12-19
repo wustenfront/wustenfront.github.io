@@ -10,6 +10,7 @@ window.WF_EN = {
     'MULTIPLAYER': 'MULTIPLAYER', 'RAUM ERSTELLEN': 'CREATE ROOM', 'BEITRETEN': 'JOIN', 'Dein Name': 'Your name', 'CODE': 'CODE',
     'Spiel mit Freunden: Einer erstellt einen Raum, die anderen geben den Code ein.': 'Play with friends: one player creates a room, the others enter the code.',
     'LINK KOPIEREN': 'COPY INVITE LINK', 'KOPIERT ✓': 'COPIED ✓', 'Einladungslink kopieren': 'Copy invite link',
+    'TEAM & BOTS': 'TEAM & BOTS', 'Dein Team': 'Your team', 'AUTOMATISCH': 'AUTO', 'Bots in deinem Team': 'Bots on your team', 'Bots bei den Gegnern': 'Enemy bots', 'hat das Team gewechselt': 'switched teams', 'Du bist jetzt in Team': 'You are now on team',
     'KARTE': 'MAP', 'WÜSTENDORF': 'DESERT VILLAGE', 'HAFEN': 'HARBOR', 'RUINENSTADT': 'RUINED CITY',
     'Lehmhäuser, Container, offene Plätze': 'Mud houses, containers, open squares',
     'Containergassen, Lagerhalle, Kräne': 'Container alleys, warehouse, cranes',
@@ -48,6 +49,7 @@ window.WF_EN = {
   },
   rules: [
     ['Karte: (.+) – das erste Team mit 40 Abschüssen gewinnt\\.', 'Map: {T:$1} – the first team to reach 40 kills wins.'],
+    ['TEAM-DEATHMATCH · (\\d+) GEGEN (\\d+)', 'TEAM DEATHMATCH · $1 VS $2'],
     ['Wiedereinstieg in (\\d+)', 'Respawn in $1'],
     ['Blau (\\d+) : (\\d+) Rot', 'Blue $1 : $2 Red'],
     ['Deine Abschüsse: (\\d+) – Tode: (\\d+)', 'Your kills: $1 – deaths: $2'],

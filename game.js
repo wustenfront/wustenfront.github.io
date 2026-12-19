@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=16';
-import { createSoldier } from './soldier.js?v=16';
-import { createPost } from './post.js?v=16';
-import { decorate } from './decor.js?v=16';
+import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=17';
+import { createSoldier } from './soldier.js?v=17';
+import { createPost } from './post.js?v=17';
+import { decorate } from './decor.js?v=17';
 
 // ================= Grundgerüst =================
 const canvas = document.getElementById('c');
@@ -455,7 +455,7 @@ function makeFlash() {
 }
 
 // ================= Soldaten (Bots) =================
-const NAMES_R = ['Frank', 'Raphael', 'Kevin', 'Boris', 'Chad'], NAMES_B = ['Solo', 'Mia', 'Udo', 'Jonas'];
+const NAMES_R = ['Frank', 'Raphael', 'Kevin', 'Boris', 'Chad', 'Igor', 'Dieter', 'Rocky', 'Viktor', 'Bruno'], NAMES_B = ['Solo', 'Mia', 'Udo', 'Jonas', 'Lena', 'Tom', 'Ali', 'Nico', 'Paula', 'Emil'];
 const skinM = new THREE.MeshStandardMaterial({ color: 0xc89878, roughness: 0.8 });
 const teamM = { b: [new THREE.MeshStandardMaterial({ color: 0x4f5a3a, roughness: 0.95 }), new THREE.MeshStandardMaterial({ color: 0x2b5aa8, roughness: 0.8 })], r: [new THREE.MeshStandardMaterial({ color: 0x8c7148, roughness: 0.95 }), new THREE.MeshStandardMaterial({ color: 0xa8332b, roughness: 0.8 })] };
 const bootM = new THREE.MeshStandardMaterial({ color: 0x2a2219, roughness: 0.9 });
@@ -551,6 +551,7 @@ function spawnPoint(team) {
   return team === 'b' ? randomFreePoint(22, 32) : randomFreePoint(-32, -22);
 }
 function spawn(s) {
+  if (s.disabled) return;
   s.pos.copy(spawnPoint(s.team)); s.hp = 100; s.alive = true; s.vel.set(0, 0, 0);
   s.yaw = s.team === 'b' ? 0 : Math.PI;
   if (s.isPlayer) {
@@ -1092,17 +1093,37 @@ function removeRemote(id) {
   for (const o of soldiers) if (o.target === s) o.target = null;
   feed(`<span class="${s.team === 'b' ? 'cb' : 'cr'}">${s.name}</span> hat das Spiel verlassen`);
 }
-// Bots ab- oder anschalten, damit jedes Team 5 Leute hat
+// Bots ab- oder anschalten: Teamgröße = eingestellte Bot-Anzahl (eigenes Team + du selbst), Mitspieler ersetzen Bots
 function rebalance() {
+  if (NET.role === 'client') return;
   for (const t of ['b', 'r']) {
     const humans = soldiers.filter(s => (s.isPlayer || s.human) && s.team === t).length;
-    const tb = bots.filter(b => b.team === t); const active = Math.max(0, 5 - humans);
+    const tb = bots.filter(b => b.team === t); const active = Math.max(0, (t === player.team ? botsOwn + 1 : botsEnemy) - humans);
     tb.forEach((b, i) => {
       if (i < active && b.disabled) { b.disabled = false; if (started) spawn(b); }
       else if (i >= active && !b.disabled) { b.disabled = true; b.alive = false; b.m.root.visible = false; }
     });
   }
 }
+let botsOwn = 4, botsEnemy = 5, teamPref = localStorage.getItem('wf_team') || 'a';
+{ const rd = (k, def) => { const v = parseInt(localStorage.getItem(k), 10); return v >= 0 && v <= 10 ? v : def; }; botsOwn = rd('wf_bots_own', 4); botsEnemy = rd('wf_bots_enemy', 5); }
+// Mitspieler wechselt das Team: Figur in der neuen Farbe neu bauen
+function switchRemote(id, team) {
+  const s = NET.byId.get(id); if (!s || !s.remote || s.team === team) return;
+  scene.remove(s.m.root); soldiers.splice(soldiers.indexOf(s), 1); NET.byId.delete(id);
+  for (const o of soldiers) if (o.target === s) o.target = null;
+  const n = addRemote(id, s.name, team); n.kills = s.kills; n.deaths = s.deaths;
+  feed(`<span class="${team === 'b' ? 'cb' : 'cr'}">${s.name}</span> hat das Team gewechselt`);
+}
+// Eigenes Team wählen (im Menü, auch während des Spiels)
+function chooseTeam(team) {
+  if (player.team === team) return;
+  setMyTeam(team); for (const o of soldiers) if (o.target === player) o.target = null;
+  if (NET.role === 'client') { netSend(NET.conn, { t: 'team', team }); mpStat(`Du bist jetzt in Team <b class="${team === 'b' ? 'cb' : 'cr'}">${team === 'b' ? 'BLAU' : 'ROT'}</b>.`, 'ok'); }
+  else { if (NET.role === 'host') bcast({ t: 'team', id: 'h', team }); rebalance(); }
+  if (started && !gameOver && player.alive) spawn(player);
+}
+function showTeamSize() { const e = $('tagline'); if (e) e.textContent = `TEAM-DEATHMATCH · ${botsOwn + 1} GEGEN ${botsEnemy}`; }
 function revive(s) { s.alive = true; s.hp = 100; s.deathT = 0; s.m.reset(); s.m.root.visible = !s.disabled; }
 function setMyTeam(team) {
   if (player.team === team) return;
@@ -1141,7 +1162,7 @@ function hostRecv(conn, d) {
     if (conn.wid) return;
     const id = 'p' + (NET.nextId++); conn.wid = id;
     const hb = soldiers.filter(s => (s.isPlayer || s.human) && s.team === 'b').length, hr = soldiers.filter(s => (s.isPlayer || s.human) && s.team === 'r').length;
-    const team = hr <= hb ? 'r' : 'b';
+    const team = d.team === 'b' || d.team === 'r' ? d.team : hr <= hb ? 'r' : 'b';
     const name = String(d.name || 'Spieler').slice(0, 14);
     const s = addRemote(id, name, team); NET.conns.set(id, conn);
     if (!started) { started = true; soldiers.forEach(s2 => { if (!s2.remote) spawn(s2); }); }
@@ -1163,6 +1184,9 @@ function hostRecv(conn, d) {
   } else if (d.t === 'hit') {
     const v = sById(d.v); if (!v || !v.alive || v.disabled) return;
     damage(v, Math.max(0, Math.min(250, +d.d || 0)), s, !!d.h);
+  } else if (d.t === 'team') {
+    if (d.team !== 'b' && d.team !== 'r') return;
+    switchRemote(conn.wid, d.team); bcast({ t: 'team', id: conn.wid, team: d.team }, conn.wid); rebalance();
   } else if (d.t === 'nade') {
     bcast(d, conn.wid); visualNade(d, s);
   }
@@ -1195,7 +1219,7 @@ function joinRoom(code) {
   peer.on('open', () => {
     const conn = peer.connect(PEER_PREFIX + code, { reliable: true }); NET.conn = conn;
     const to = setTimeout(() => { if (NET.peer === peer && NET.role !== 'client') { dropPeer(peer); mpStat('Raum nicht gefunden. Code richtig? Ist der Ersteller noch im Spiel?', 'bad'); } }, 9000);
-    conn.on('open', () => { netSend(conn, { t: 'hello', name: myName }); });
+    conn.on('open', () => { netSend(conn, { t: 'hello', name: myName, team: teamPref }); });
     conn.on('data', d => { clearTimeout(to); clientRecv(d); });
     conn.on('close', () => { if (NET.role === 'client') { showRoomCode(false); mpStat('Verbindung zum Raum verloren.', 'bad'); feed('<span class="cr">Verbindung zum Raum verloren</span>'); setTimeout(() => { location.href = location.pathname + location.hash; }, 2500); } });
   });
@@ -1206,7 +1230,7 @@ function clientRecv(d) {
   if (d.t === 'welcome') {
     if (d.map !== MAPID) { localStorage.setItem('wf_map', d.map); location.href = location.pathname + '?join=' + NET.code + location.hash; return; }
     NET.role = 'client'; NET.myId = d.id; player.id = d.id; difficulty = d.diff;
-    setMyTeam(d.team);
+    setMyTeam(d.team); for (const id of ['bown', 'benemy']) $(id).disabled = true; // Bots stellt der Raum-Ersteller ein
     for (const [id, gk] of d.bots) { const b = NET.byId.get(id); if (b && gk !== b.gunKey) { b.gunKey = gk; giveGun(b); } }
     for (const b of bots) { b.alive = false; b.deathT = 9; b.m.root.visible = false; }
     for (const h of d.humans) addRemote(h.id, h.name, h.team);
@@ -1240,6 +1264,7 @@ function clientRecv(d) {
     kill(v, by, d.h); NET.applying = false;
   } else if (d.t === 'join') { addRemote(d.id, d.name, d.team); feed(`<span class="${d.team === 'b' ? 'cb' : 'cr'}">${d.name}</span> ist beigetreten`); }
   else if (d.t === 'leave') removeRemote(d.id);
+  else if (d.t === 'team') switchRemote(d.id, d.team);
   else if (d.t === 'nade') visualNade(d, sById(d.by));
   else if (d.t === 'end') { if (!gameOver) endGame(d.team); }
   else if (d.t === 'restart') { gameOver = false; score.b = score.r = 0; soldiers.forEach(s => { s.kills = s.deaths = 0; }); updateScore(); $('menu').querySelector('h1').innerHTML = 'WÜSTEN<br>FRONT'; $('dead').style.display = 'none'; $('play').textContent = 'SPIELEN'; spawn(player); }
@@ -1295,6 +1320,12 @@ function visualNade(d, by) {
 }
 // Menü-Knöpfe
 {
+  const bot = (id, get, set, key) => { const s = $(id), o = $(id + 'v'); s.value = get(); o.textContent = get(); s.oninput = () => { set(+s.value); o.textContent = s.value; localStorage.setItem(key, s.value); rebalance(); showTeamSize(); }; };
+  bot('bown', () => botsOwn, v => botsOwn = v, 'wf_bots_own'); bot('benemy', () => botsEnemy, v => botsEnemy = v, 'wf_bots_enemy');
+  const tb = document.querySelectorAll('#teamsel button');
+  tb.forEach(b => { b.classList.toggle('on', b.dataset.v === teamPref); b.onclick = () => { teamPref = b.dataset.v; localStorage.setItem('wf_team', teamPref); tb.forEach(x => x.classList.toggle('on', x === b)); if (teamPref !== 'a') chooseTeam(teamPref); }; });
+  if (teamPref === 'r') setMyTeam('r');
+  rebalance(); showTeamSize();
   const nm = $('mpname'); if (nm) { nm.value = myName; nm.oninput = () => { myName = nm.value.trim().slice(0, 14) || 'Spieler'; localStorage.setItem('wf_name', myName); }; }
   $('mphost') && ($('mphost').onclick = hostRoom);
   $('mpjoin') && ($('mpjoin').onclick = () => joinRoom($('mpcode').value));
