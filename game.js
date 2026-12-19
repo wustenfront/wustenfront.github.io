@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=15';
-import { createSoldier } from './soldier.js?v=15';
-import { createPost } from './post.js?v=15';
-import { decorate } from './decor.js?v=15';
+import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=16';
+import { createSoldier } from './soldier.js?v=16';
+import { createPost } from './post.js?v=16';
+import { decorate } from './decor.js?v=16';
 
 // ================= Grundgerüst =================
 const canvas = document.getElementById('c');
@@ -719,6 +719,7 @@ document.querySelectorAll('.pick').forEach(b => {
 });
 $('play').onclick = () => {
   initAudio(); actx.resume(); audioBus();
+  if (!window.WF_PORTAL && !NET.role && !NET.peer && typeof Peer !== 'undefined') hostRoom(); // immer einen Raum mit Code haben
   if (gameOver) restart();
   if (!started) { started = true; if (NET.role === 'client') spawn(player); else soldiers.forEach(s => { if (!s.remote) spawn(s); }); }
   else if (NET.role === 'client' && !player.alive && player.deadT <= 0) spawn(player);
@@ -1113,17 +1114,21 @@ function makeCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; 
 function joinLink(code) { if (window.WF_INVITE) { try { const l = window.WF_INVITE(code); if (l) return l; } catch (e) {} } return location.origin + location.pathname + '?join=' + code; }
 
 // ---------- Raum erstellen (Server) ----------
+// Laeuft das Spiel in der Pause weiter? Nur wenn wirklich andere Spieler dabei sind
+function netActive() { return NET.role === 'client' || NET.conns.size > 0; }
+function dropPeer(peer) { if (NET.peer === peer) NET.peer = null; peer.destroy(); }
 function hostRoom() {
-  if (NET.role) return;
+  if (NET.role || NET.hosting) return;
+  if (NET.peer) dropPeer(NET.peer);
   if (typeof Peer === 'undefined') { mpStat('Mehrspieler-Bibliothek nicht geladen – Internet prüfen.', 'bad'); return; }
-  NET.code = makeCode(); mpStat('Raum wird erstellt …');
+  NET.hosting = true; NET.code = makeCode(); mpStat('Raum wird erstellt …');
   const peer = new Peer(PEER_PREFIX + NET.code, PEER_OPTS); NET.peer = peer;
   peer.on('open', () => {
     NET.role = 'host';
     showRoomCode(true); mpStat('Freunde geben den Code ein oder öffnen den Link. Dann klick auf SPIELEN.', 'ok');
     $('mpbox').classList.add('on');
   });
-  peer.on('error', e => { if (e.type === 'unavailable-id') { peer.destroy(); NET.peer = null; hostRoom(); return; } mpStat('Fehler: ' + (e.type || e.message), 'bad'); });
+  peer.on('error', e => { if (e.type === 'unavailable-id') { NET.hosting = false; dropPeer(peer); hostRoom(); return; } if (!NET.role) { NET.hosting = false; dropPeer(peer); } mpStat('Fehler: ' + (e.type || e.message), 'bad'); });
   peer.on('connection', conn => {
     conn.on('data', d => hostRecv(conn, d));
     conn.on('close', () => { if (!conn.wid) return; NET.conns.delete(conn.wid); bcast({ t: 'leave', id: conn.wid }); removeRemote(conn.wid); rebalance(); mpCount(); });
@@ -1177,18 +1182,24 @@ function hostSnap() {
 // ---------- Beitreten (Mitspieler) ----------
 function joinRoom(code) {
   code = String(code || '').trim().toUpperCase(); if (code.length < 4) { mpStat('Bitte den 4-stelligen Code eingeben.', 'bad'); return; }
-  if (NET.role) return;
+  if (NET.role === 'client') return;
+  if (NET.hosting) { // eigener (automatischer) Raum: verlassen, wenn noch niemand drin ist
+    if (code === NET.code) { mpStat('Das ist dein eigener Raum.', 'bad'); return; }
+    if (NET.conns.size) { mpStat('In deinem Raum sind schon Mitspieler.', 'bad'); return; }
+    location.href = location.pathname + '?join=' + encodeURIComponent(code) + location.hash; return;
+  }
+  if (NET.peer) dropPeer(NET.peer);
   if (typeof Peer === 'undefined') { mpStat('Mehrspieler-Bibliothek nicht geladen – Internet prüfen.', 'bad'); return; }
   mpStat('Verbinde mit Raum ' + code + ' …'); NET.code = code;
   const peer = new Peer(PEER_OPTS); NET.peer = peer;
   peer.on('open', () => {
     const conn = peer.connect(PEER_PREFIX + code, { reliable: true }); NET.conn = conn;
-    const to = setTimeout(() => { if (NET.role !== 'client') mpStat('Raum nicht gefunden. Code richtig? Ist der Ersteller noch im Spiel?', 'bad'); }, 9000);
+    const to = setTimeout(() => { if (NET.peer === peer && NET.role !== 'client') { dropPeer(peer); mpStat('Raum nicht gefunden. Code richtig? Ist der Ersteller noch im Spiel?', 'bad'); } }, 9000);
     conn.on('open', () => { netSend(conn, { t: 'hello', name: myName }); });
     conn.on('data', d => { clearTimeout(to); clientRecv(d); });
     conn.on('close', () => { if (NET.role === 'client') { showRoomCode(false); mpStat('Verbindung zum Raum verloren.', 'bad'); feed('<span class="cr">Verbindung zum Raum verloren</span>'); setTimeout(() => { location.href = location.pathname + location.hash; }, 2500); } });
   });
-  peer.on('error', e => mpStat(e.type === 'peer-unavailable' ? 'Raum ' + code + ' nicht gefunden.' : 'Fehler: ' + (e.type || e.message), 'bad'));
+  peer.on('error', e => { if (NET.peer !== peer) return; if (!NET.role) dropPeer(peer); mpStat(e.type === 'peer-unavailable' ? 'Raum ' + code + ' nicht gefunden.' : 'Fehler: ' + (e.type || e.message), 'bad'); });
 }
 function clientRecv(d) {
   if (!d || !d.t) return;
@@ -1569,7 +1580,7 @@ function updateVmArms(vm) {
 const clock = new THREE.Clock();
 // Im Hintergrund (Tab nicht sichtbar) läuft das Spiel im Mehrspieler weiter, sonst friert es für alle ein
 setInterval(() => {
-  if (!document.hidden || !NET.role || !started || gameOver) return;
+  if (!document.hidden || !netActive() || !started || gameOver) return;
   // Browser drosseln Hintergrund-Timer (bis 1x pro Sekunde) – darum in kleinen Schritten nachholen
   let total = Math.min(1.2, clock.getDelta());
   while (total > 0.001) {
@@ -1584,7 +1595,7 @@ setInterval(() => {
 function loop() {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, clock.getDelta());
-  if (started && !gameOver && (locked || NET.role)) {
+  if (started && !gameOver && (locked || netActive())) {
     now += dt;
     updatePlayer(dt);
     if (NET.role === 'client') { for (const s of soldiers) if (s !== player) updateRemote(s, dt); }
