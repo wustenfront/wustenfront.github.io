@@ -64,13 +64,11 @@ canvas#c{display:block;width:100%;height:100%}
 @keyframes xpu{0%{transform:scale(1.6);opacity:0}15%{transform:scale(1);opacity:1}75%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
 #tag{position:absolute;left:50%;top:45%;transform:translateX(-50%);font-weight:800;color:#ff5a5a;text-shadow:0 1px 3px #000;font-size:14px;letter-spacing:1px}
 #rel{position:absolute;left:50%;top:63%;transform:translateX(-50%);font-weight:800;font-size:15px;color:#ffd54a;text-shadow:0 1px 3px #000;letter-spacing:2px}
-#scope{display:none;position:absolute;inset:0;background:radial-gradient(circle at center,transparent 0,transparent 33vh,#000 33.4vh)}
-#scope:before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,#000 0,#000 30%,rgba(0,0,0,.9) 49.6%,transparent 49.7%,transparent 50.3%,rgba(0,0,0,.9) 50.4%,#000 70%)}
-#scope:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:linear-gradient(#000 0,#000 30%,rgba(0,0,0,.9) 49.4%,transparent 49.5%,transparent 50.5%,rgba(0,0,0,.9) 50.6%,#000 70%)}
+#scope{display:none;position:absolute;inset:0;background:radial-gradient(circle at center,transparent 0,transparent 37vh,rgba(0,0,0,.55) 41vh,#000 43vh)}
+#scope svg{position:absolute;left:50%;top:50%;width:86vh;height:86vh;margin:-43vh 0 0 -43vh}
 #aug{display:none;position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at center,rgba(120,140,120,.06) 0,rgba(120,140,120,.06) 36vh,rgba(0,0,0,.55) 36.3vh,#0b0b0b 38.5vh,#000 39vh)}
 #aug:before{content:"";position:absolute;left:50%;top:50%;width:72vh;height:72vh;margin:-36vh;border-radius:50%;box-shadow:inset 0 0 6vh rgba(0,0,0,.75)}
 #aug i{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#ff2020;box-shadow:0 0 5px #f00,0 0 0 1px rgba(0,0,0,.5)}
-#scope i{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ff2a2a;box-shadow:0 0 6px #f00}
 #streak{position:absolute;left:50%;top:20%;transform:translateX(-50%);font-size:42px;font-weight:900;letter-spacing:5px;color:#ffd54a;text-shadow:0 0 18px #ff8a00,0 3px 4px #000;opacity:0;white-space:nowrap;font-style:italic}
 #streak.go{animation:stk 2.2s forwards}
 @keyframes stk{0%{opacity:0;transform:translateX(-50%) scale(2.2)}12%{opacity:1;transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-20px)}}
@@ -147,7 +145,7 @@ canvas#c{display:block;width:100%;height:100%}
 <body>
 <canvas id="c"></canvas>
 <div id="hud" class="hide">
-  <div id="scope"><i></i></div>
+  <div id="scope"><svg viewBox="-430 -430 860 860" fill="none" stroke="#000"><circle r="424" stroke-width="10" stroke="#16181a"/><circle r="417" stroke-width="1.5" stroke="#6b7d8c" opacity=".5"/><path stroke-width="7" d="M-420 0H-170M170 0H420M0 170V420"/><path stroke-width="1.6" d="M-170 0H-9M9 0H170M0 -420V-9M0 9V170"/><path stroke-width="1.6" d="M-140 -10V10M-10 -140H10M-112 -5V5M-5 -112H5M-84 -5V5M-5 -84H5M-56 -5V5M-5 -56H5M-28 -5V5M-5 -28H5M28 -5V5M-5 28H5M56 -5V5M-5 56H5M84 -5V5M-5 84H5M112 -5V5M-5 112H5M140 -10V10M-10 140H10"/><circle r="2.6" fill="#ff2a2a" stroke="none"/></svg></div>
   <div id="aug"><i></i></div>
   <div id="vig"></div>
   <div id="streak"></div>
@@ -202,9 +200,9 @@ canvas#c{display:block;width:100%;height:100%}
     <div class="sec">AUSRÜSTUNG</div>
     <div class="picks">
       <div class="pick" data-w="ar"><img alt=""><b>M4A1</b><small>Holo-Visier · Allrounder</small><div class="stat"><span>Schaden</span><i style="--v:62%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:75%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:80%"></i></div></div>
-      <div class="pick" data-w="ak"><img alt=""><b>AK-47</b><small>Rotpunkt · viel Wumms</small><div class="stat"><span>Schaden</span><i style="--v:75%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:62%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:80%"></i></div></div>
+      <div class="pick" data-w="ak"><img alt=""><b>AK-47</b><small>Kimme &amp; Korn · viel Wumms</small><div class="stat"><span>Schaden</span><i style="--v:75%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:62%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:80%"></i></div></div>
       <div class="pick" data-w="smg"><img alt=""><b>SUOMI KP</b><small>Trommel · sehr schnell</small><div class="stat"><span>Schaden</span><i style="--v:45%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:95%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:45%"></i></div></div>
-      <div class="pick" data-w="grease"><img alt=""><b>M3 GREASE GUN</b><small>Holo · ruhig & stark</small><div class="stat"><span>Schaden</span><i style="--v:65%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:50%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:40%"></i></div></div>
+      <div class="pick" data-w="grease"><img alt=""><b>M3 GREASE GUN</b><small>Lochvisier · ruhig & stark</small><div class="stat"><span>Schaden</span><i style="--v:65%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:50%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:40%"></i></div></div>
       <div class="pick" data-w="shotgun"><img alt=""><b>SCHROTFLINTE</b><small>9 Kugeln · nah tödlich</small><div class="stat"><span>Schaden</span><i style="--v:100%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:15%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:15%"></i></div></div>
       <div class="pick" data-w="sniper"><img alt=""><b>SCHARFSCHÜTZE</b><small>Zielfernrohr · 1 Schuss</small><div class="stat"><span>Schaden</span><i style="--v:100%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:12%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:100%"></i></div></div>
     </div>
@@ -229,6 +227,6 @@ canvas#c{display:block;width:100%;height:100%}
 </div>
 <div id="loading"><h1>WÜSTENFRONT</h1><div class="bar"><i></i></div></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script type="module" src="game.js?v=19"></script>
+<script type="module" src="game.js?v=20"></script>
 </body>
 </html>

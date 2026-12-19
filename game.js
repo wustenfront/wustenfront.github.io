@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=19';
-import { createSoldier } from './soldier.js?v=19';
-import { createPost } from './post.js?v=19';
-import { decorate } from './decor.js?v=19';
+import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=20';
+import { createSoldier } from './soldier.js?v=20';
+import { createPost } from './post.js?v=20';
+import { decorate } from './decor.js?v=20';
 
 // ================= Grundgerüst =================
 const canvas = document.getElementById('c');

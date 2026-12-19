@@ -1,4 +1,4 @@
-﻿import * as THREE from 'three';
+import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // Koordinaten in den Profilen: u = nach vorne (Richtung Mündung), v = nach oben. Breite = x.
@@ -277,8 +277,11 @@ export function buildWeapons() {
 // ---------- Echte Modelle (Quaternius Ultimate Gun Pack, CC0) ----------
 // Echte PBR-Modelle aus dem "Free CC0 Guns & Explosives Pack" (3dmodelscc0, CC0): models/guns/<key>/model.fbx + Texturen
 // [Länge in m, Visier-Absenkung, Mündung erzwingen (null = automatisch)]
-const FILES = { ar: [0.84, 0.03, null], ak: [0.88, 0.03, null], smg: [0.84, 0.02, null], grease: [0.74, 0.02, null], shotgun: [1.0, 0.02, null], sniper: [1.15, 0.03, null], pistol: [0.18, 0.006, null] };
-const OPTIC = { ar: 'reflex', ak: 'prism', smg: 'tube', grease: 'reflex', shotgun: 'tube' };
+const FILES = { ar: [0.84, 0.03, null], ak: [0.88, 0.03, null], smg: [0.84, 0.02, null], grease: [0.74, 0.02, 'auto!'], shotgun: [1.0, 0.02, null], sniper: [1.15, 0.03, null], pistol: [0.18, 0.006, null] };
+// Nur das moderne M4 bekommt ein aufgesetztes Visier, alle anderen benutzen ihr eigenes Korn (IRON).
+const OPTIC = { ar: 'eotech' };
+// z = Abstand Auge/Waffe beim Zielen, dot = Leuchtpunkt-Farbe am Korn, r = Punktgröße, up = Korn so viel höher, damit es über die Kimme schaut
+const IRON = { ak: { z: -0.2, dot: 0xff5a2a, r: 0.0028, up: 0.0015 }, smg: { z: -0.12, dot: 0xfff2c0, r: 0.003, up: 0.007 }, grease: { z: -0.26, dot: 0xfff2c0, r: 0.0024, up: 0.0015 }, shotgun: { z: -0.08, dot: 0xffc24a, r: 0.0042, up: 0.006 }, pistol: { z: -0.34, dot: 0x9cff7a, r: 0.0013, up: 0.0015 } };
 function pbr(old) {
   const n = (old.name || '').toLowerCase();
   const c = old.color ? old.color.clone() : new THREE.Color(0x333333);
@@ -287,8 +290,6 @@ function pbr(old) {
   const metal = /main|metal|dark|grey|gray|black/.test(n) && hsl.s < 0.35;
   return new THREE.MeshStandardMaterial({ color: c, metalness: metal ? 0.65 : 0.1, roughness: metal ? 0.42 : 0.7, roughnessMap: roughMap, envMapIntensity: 1.5 });
 }
-// Neue Visier-Designs: 'reflex' (offenes Reflexvisier, Sandfarbe, grüner Chevron),
-// 'tube' (Rotpunkt-Röhre mit Schutzkappen), 'prism' (kurzes Prismenvisier mit Bernstein-Chevron)
 function retTex(draw) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'); draw(x);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
@@ -299,71 +300,30 @@ function wearTex(base) {
   for (let i = 0; i < 1800; i++) { x.fillStyle = Math.random() > .5 ? `rgba(255,255,255,${Math.random() * .08})` : `rgba(0,0,0,${Math.random() * .15})`; x.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 2, 1 + Math.random() * 2); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-function makeOptic(kind) {
-  // Ursprung = Mitte des Sichtfensters
+// Holo-Visier für das M4 (wie EOTech): schwarz, kantige Haube, klares großes Fenster, roter Kreis mit Punkt.
+// Ursprung = Mitte des Sichtfensters, Unterkante (Schiene) bei y = -0.056
+function makeOptic() {
   const h = new THREE.Group();
-  const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); h.add(o); return o; };
-  const blk = new THREE.MeshStandardMaterial({ map: wearTex('#262626'), roughness: 0.55, metalness: 0.5 });
+  const blk = new THREE.MeshStandardMaterial({ map: wearTex('#2a2b2d'), roughness: 0.55, metalness: 0.45 });
   const rubber = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.95, metalness: 0 });
-  if (kind === 'reflex' || kind === 'holo') {
-    const fde = new THREE.MeshStandardMaterial({ map: wearTex('#9c8462'), roughness: 0.6, metalness: 0.35 });
-    // flacher Sockel
-    add(new THREE.BoxGeometry(0.036, 0.012, 0.07), fde, 0, -0.03, 0.004);
-    add(new THREE.BoxGeometry(0.03, 0.008, 0.06), blk, 0, -0.04, 0.004);
-    // schräger Schild: zwei Seitenwangen + Dach, vorne höher als hinten
-    for (const sx of [-1, 1]) { const w = add(new THREE.BoxGeometry(0.005, 0.05, 0.03), fde, sx * 0.023, -0.006, -0.018, 0.12, 0, 0); }
-    add(new THREE.BoxGeometry(0.051, 0.005, 0.034), fde, 0, 0.02, -0.02, 0.18, 0, 0);
-    // Glasrahmen (dünn)
-    const fr = new THREE.Shape(); fr.moveTo(-0.025, -0.024); fr.lineTo(0.025, -0.024); fr.lineTo(0.025, 0.02); fr.lineTo(-0.025, 0.02); fr.lineTo(-0.025, -0.024);
-    const hole = new THREE.Path(); hole.moveTo(-0.021, -0.02); hole.lineTo(0.021, -0.02); hole.lineTo(0.021, 0.017); hole.lineTo(-0.021, 0.017); hole.lineTo(-0.021, -0.02); fr.holes.push(hole);
-    add(new THREE.ExtrudeGeometry(fr, { depth: 0.004, bevelEnabled: false }), blk, 0, 0, -0.034);
-    // Glas mit grünlichem Schimmer
-    add(new THREE.PlaneGeometry(0.042, 0.037), new THREE.MeshStandardMaterial({ color: 0x9fe8c8, transparent: true, opacity: 0.13, roughness: 0.05, metalness: 0.9 }), 0, -0.0015, -0.031);
-    // Einstellräder seitlich + Knopf hinten
-    add(new THREE.CylinderGeometry(0.007, 0.007, 0.006, 16), blk, 0.021, -0.028, 0.02, 0, 0, Math.PI / 2);
-    add(new THREE.BoxGeometry(0.012, 0.006, 0.008), rubber, 0, -0.022, 0.035);
-    // Absehen: grüner Chevron mit Punkt
-    const ret = retTex(x => { x.strokeStyle = '#4dff6a'; x.fillStyle = '#4dff6a'; x.shadowColor = '#3f6'; x.shadowBlur = 12; x.lineWidth = 9; x.lineCap = 'round';
-      x.beginPath(); x.moveTo(98, 150); x.lineTo(128, 120); x.lineTo(158, 150); x.stroke(); x.beginPath(); x.arc(128, 104, 6, 0, 7); x.fill();
-      x.lineWidth = 4; for (const a of [0, 1, 2, 3]) { const an = a * Math.PI / 2; x.beginPath(); x.moveTo(128 + Math.cos(an) * 96, 128 + Math.sin(an) * 96); x.lineTo(128 + Math.cos(an) * 116, 128 + Math.sin(an) * 116); x.stroke(); } });
-    add(new THREE.PlaneGeometry(0.03, 0.03), ret, 0, 0, -0.03);
-  } else if (kind === 'prism') {
-    // kurzes Prismenvisier: kantiger Körper, großes Objektiv vorne, Okular mit Gummi hinten
-    for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.006, 0.04, 0.055), blk, sx * 0.021, -0.003, 0.002);
-    add(new THREE.BoxGeometry(0.04, 0.008, 0.055), blk, 0, 0.02, 0.002); add(new THREE.BoxGeometry(0.04, 0.008, 0.055), blk, 0, -0.022, 0.002);
-    add(new THREE.CylinderGeometry(0.024, 0.024, 0.022, 32, 1, true), blk, 0, 0, -0.034, Math.PI / 2);
-    add(new THREE.TorusGeometry(0.023, 0.003, 8, 32), blk, 0, 0, -0.046);
-    add(new THREE.CylinderGeometry(0.019, 0.017, 0.02, 32, 1, true), rubber, 0, 0, 0.038, Math.PI / 2);
-    add(new THREE.TorusGeometry(0.018, 0.0035, 8, 32), rubber, 0, 0, 0.048);
-    add(new THREE.BoxGeometry(0.012, 0.01, 0.014), blk, 0, 0.016, 0.0);          // Turm oben
-    add(new THREE.CylinderGeometry(0.008, 0.008, 0.01, 16), blk, 0.024, 0, 0, 0, 0, Math.PI / 2); // Turm seitlich
-    add(new THREE.BoxGeometry(0.032, 0.014, 0.06), blk, 0, -0.032, 0.002);       // Montage
-    const glassM = new THREE.MeshStandardMaterial({ color: 0x6a5a40, transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0.9 });
-    add(new THREE.CircleGeometry(0.02, 32), glassM, 0, 0, -0.045);
-    add(new THREE.CircleGeometry(0.016, 32), glassM, 0, 0, 0.047);
-    const ret = retTex(x => { x.strokeStyle = '#ffb030'; x.fillStyle = '#ffb030'; x.shadowColor = '#f90'; x.shadowBlur = 10; x.lineWidth = 7;
-      x.beginPath(); x.moveTo(104, 150); x.lineTo(128, 122); x.lineTo(152, 150); x.stroke();
-      x.lineWidth = 3; x.beginPath(); x.moveTo(128, 160); x.lineTo(128, 220); x.stroke(); for (const yy of [176, 196, 214]) { x.beginPath(); x.moveTo(118, yy); x.lineTo(138, yy); x.stroke(); }
-      x.beginPath(); x.arc(128, 128, 118, 0, 7); x.lineWidth = 2; x.globalAlpha = .35; x.stroke(); });
-    add(new THREE.PlaneGeometry(0.034, 0.034), ret, 0, 0, 0.03);
-  } else {
-    // Rotpunkt-Röhre (wie Aimpoint): Röhre, Klappkappen, Turm rechts + oben, hoher Montagefuß
-    add(new THREE.CylinderGeometry(0.019, 0.019, 0.05, 32, 1, true), blk, 0, 0, -0.004, Math.PI / 2);
-    for (const z of [-0.03, 0.022]) add(new THREE.TorusGeometry(0.019, 0.003, 8, 32), blk, 0, 0, z);
-    add(new THREE.BoxGeometry(0.014, 0.012, 0.014), blk, 0, 0.022, -0.004);
-    add(new THREE.BoxGeometry(0.012, 0.014, 0.014), blk, 0.022, 0, -0.004);
-    add(new THREE.BoxGeometry(0.02, 0.02, 0.03), blk, 0, -0.026, -0.004);
-    add(new THREE.BoxGeometry(0.03, 0.008, 0.04), blk, 0, -0.038, -0.004);
-    // aufgeklappte Schutzkappen (Gummi, nach oben weg)
-    add(new THREE.CylinderGeometry(0.02, 0.02, 0.004, 24), rubber, 0, 0.028, -0.042, -0.4);
-    add(new THREE.CylinderGeometry(0.02, 0.02, 0.004, 24), rubber, 0, 0.028, 0.034, 0.4);
-    add(new THREE.CircleGeometry(0.018, 32), new THREE.MeshStandardMaterial({ color: 0xb04040, transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.9 }), 0, 0, -0.028);
-    const ret = retTex(x => { x.fillStyle = '#ff2a2a'; x.shadowColor = '#f00'; x.shadowBlur = 14; x.beginPath(); x.arc(128, 128, 10, 0, 7); x.fill(); });
-    add(new THREE.PlaneGeometry(0.03, 0.03), ret, 0, 0, -0.027);
-  }
+  const rb = (w, hh, d, m, x, y, z, r = 0.002) => { const o = rbox(w, hh, d, m, x, y, z, r); h.add(o); return o; };
+  rb(0.030, 0.012, 0.085, blk, 0, -0.050, 0.005);          // Schienenklemme
+  rb(0.040, 0.020, 0.090, blk, 0, -0.035, 0.005, 0.004);   // Gehäuse mit Elektronik
+  rb(0.008, 0.012, 0.022, blk, -0.022, -0.048, 0.01);      // Klemmhebel
+  for (const x of [-0.009, 0.009]) rb(0.011, 0.006, 0.004, rubber, x, -0.034, 0.051, 0.0015); // Tasten hinten
+  // Haube als Rahmen mit runden Ecken
+  const rr = (p, w, hh, r) => { p.moveTo(-w + r, -hh); p.lineTo(w - r, -hh); p.quadraticCurveTo(w, -hh, w, -hh + r); p.lineTo(w, hh - r); p.quadraticCurveTo(w, hh, w - r, hh); p.lineTo(-w + r, hh); p.quadraticCurveTo(-w, hh, -w, hh - r); p.lineTo(-w, -hh + r); p.quadraticCurveTo(-w, -hh, -w + r, -hh); return p; };
+  const fr = rr(new THREE.Shape(), 0.030, 0.0265, 0.006); fr.holes.push(rr(new THREE.Path(), 0.0262, 0.0225, 0.004));
+  const hood = new THREE.Mesh(new THREE.ExtrudeGeometry(fr, { depth: 0.036, bevelEnabled: true, bevelSize: 0.0008, bevelThickness: 0.0008, bevelSegments: 2, curveSegments: 6 }), blk); hood.position.z = -0.034; h.add(hood);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.052, 0.045), new THREE.MeshStandardMaterial({ color: 0xa8c8ff, transparent: true, opacity: 0.05, roughness: 0.05, metalness: 0.9, depthWrite: false })); glass.position.z = -0.02; h.add(glass);
+  const ret = retTex(x => { x.strokeStyle = x.fillStyle = '#ff2a20'; x.shadowColor = '#f00'; x.shadowBlur = 5; x.lineWidth = 5;
+    x.beginPath(); x.arc(128, 128, 84, 0, 7); x.stroke(); x.beginPath(); x.arc(128, 128, 6, 0, 7); x.fill();
+    for (let a = 0; a < 4; a++) { const c = Math.cos(a * Math.PI / 2), s = Math.sin(a * Math.PI / 2); x.beginPath(); x.moveTo(128 + c * 84, 128 + s * 84); x.lineTo(128 + c * 104, 128 + s * 104); x.stroke(); } });
+  const rm = new THREE.Mesh(new THREE.PlaneGeometry(0.026, 0.026), ret); rm.position.z = -0.018; h.add(rm);
   h.traverse(o => { o.castShadow = false; });
   return h;
-}let OBJL, MTLL, partBase = 'models/';
+}
+let OBJL, MTLL, partBase = 'models/';
 async function part(file, size, alongZ) {
   const mtl = await new MTLL().setPath(partBase).loadAsync(file + '.mtl'); mtl.preload();
   const obj = await new OBJL().setMaterials(mtl).setPath(partBase).loadAsync(file + '.obj');
@@ -405,7 +365,7 @@ export async function applyModels(ALL, base = 'models/') {
     box = new THREE.Box3().setFromPoints(pts); sz = box.getSize(new THREE.Vector3()); const ctr = box.getCenter(new THREE.Vector3());
     // Mündung finden: Griff/Magazin hängen unten und eher hinten
     const low = pts.filter(p => p.y < box.min.y + sz.y * 0.3); const lowZ = low.reduce((s, p) => s + p.z, 0) / Math.max(1, low.length);
-    const flip = forceFlip ?? (lowZ < ctr.z); // Griff auf -z => Mündung ist +z => umdrehen
+    const auto = lowZ < ctr.z, flip = forceFlip === 'auto!' ? !auto : forceFlip ?? auto; // 'auto!': langes Magazin vorne täuscht die Erkennung // Griff auf -z => Mündung ist +z => umdrehen
     const s = len / sz.z;
     const wrap = new THREE.Group(); wrap.add(obj); wrap.scale.setScalar(s); if (flip) wrap.rotation.y = Math.PI;
     wrap.updateMatrixWorld(true);
@@ -442,13 +402,25 @@ export async function applyModels(ALL, base = 'models/') {
       const sZ = b2.max.z - (b2.max.z - b2.min.z) * ({ ar: 0.4, ak: 0.42, smg: 0.45, grease: 0.42, shotgun: 0.42 }[key] ?? 0.4);
       const under = P2.filter(p => Math.abs(p.z - sZ) < 0.035 && Math.abs(p.x - (b2.min.x + b2.max.x) / 2) < 0.02);
       const top = (under.length ? Math.max(...under.map(p => p.y)) : b2.max.y) + off.y, sightH = 0.1;
-      const baseD = { reflex: 0.044, prism: 0.039, tube: 0.042 }[OPTIC[key]] ?? 0.045;
+      const baseD = 0.056;
       const lift = sightH - baseD - top + 0.002; wrap.position.y += lift; // Waffe unter das Visier schieben
       for (const k of ['rhHome', 'lhHome']) m[k].y += lift; m.rhand.position.copy(m.rhHome); m.lhand.position.copy(m.lhHome);
       m.flash.position.y += lift;
-      const holo = OPTIC[key] !== 'tube';
-      const sight = makeOptic(OPTIC[key]); sight.position.set(0, sightH, sZ + off.z); m.g.add(sight);
-      m.sightY = sightH; m.adsZ = { reflex: -0.18, prism: -0.25, tube: -0.29 }[OPTIC[key]] ?? -0.2;
+      const sight = makeOptic(); sight.position.set(0, sightH, sZ + off.z); m.g.add(sight);
+      m.sightY = sightH; m.adsZ = -0.22;
+    } else if (IRON[key]) {
+      // Über das eigene Korn zielen: höchster Punkt ganz vorne an der Mündung kommt genau in die Bildmitte
+      const I = IRON[key], mid = (b2.min.x + b2.max.x) / 2, Lz = b2.max.z - b2.min.z;
+      const front = P2.filter(p => p.z < b2.min.z + Lz * (key === 'grease' ? 0.5 : 0.09) && Math.abs(p.x - mid) < 0.012);
+      const tipP = front.reduce((a, p) => p.y > a.y ? p : a, front[0]);
+      const lift = 0.1 - (tipP.y + off.y); wrap.position.y += lift;
+      for (const k of ['rhHome', 'lhHome']) m[k].y += lift; m.rhand.position.copy(m.rhHome); m.lhand.position.copy(m.lhHome); m.flash.position.y += lift;
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(I.r, 12, 8), new THREE.MeshBasicMaterial({ color: I.dot, toneMapped: false })); const sy = 0.1 + I.up, dz = tipP.z + off.z + I.r; dot.position.set(0, sy - I.r * 0.4, dz); m.g.add(dot);
+      m.g.add(rbox(I.r * 1.5, I.up + 0.006, I.r * 1.5, MAT.black, 0, sy - I.r - (I.up + 0.006) / 2, dz - I.r * 0.5, 0.0003));
+      // seitlich nach dem Lauf ausrichten (Spannhebel verschieben sonst die Mitte)
+      wrap.position.x = -tip.reduce((a, p) => a + p.x, 0) / Math.max(1, tip.length);
+      m.sightY = sy; m.adsZ = I.z;
+      if (key === 'grease') { m.rhHome.set(0, -0.075, 0.075); m.lhHome.set(-0.005, -0.07, -0.2); m.rhand.position.copy(m.rhHome); m.lhand.position.copy(m.lhHome); } // Griff hinten, linke Hand am Magazin
     }
 
     // Magazin/Verschluss sind Teil des Modells -> Platzhalter

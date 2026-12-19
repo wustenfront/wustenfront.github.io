@@ -16,7 +16,7 @@ window.WF_EN = {
     'Containergassen, Lagerhalle, Kräne': 'Container alleys, warehouse, cranes',
     'Zerschossene Häuser, enge Gassen': 'Shot-up houses, narrow alleys',
     'AUSRÜSTUNG': 'LOADOUT', 'Schaden': 'Damage', 'Feuerrate': 'Fire rate', 'Reichweite': 'Range',
-    'Holo-Visier': 'Holo sight', 'Allrounder': 'all-rounder', 'Rotpunkt': 'Red dot', 'viel Wumms': 'hits hard',
+    'Holo-Visier': 'Holo sight', 'Allrounder': 'all-rounder', 'Rotpunkt': 'Red dot', 'Kimme & Korn': 'Iron sights', 'Lochvisier': 'Peep sight', 'viel Wumms': 'hits hard',
     'Trommel': 'Drum mag', 'sehr schnell': 'very fast', 'Holo': 'Holo', 'ruhig & stark': 'steady & strong',
     '9 Kugeln': '9 pellets', 'nah tödlich': 'deadly up close', 'Zielfernrohr': 'Scope', '1 Schuss': 'one shot',
     'SCHROTFLINTE': 'SHOTGUN', 'SCHARFSCHÜTZE': 'SNIPER RIFLE', 'STURMGEWEHR': 'ASSAULT RIFLE', 'MAKAROV': 'MAKAROV',
