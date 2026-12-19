@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=17';
-import { createSoldier } from './soldier.js?v=17';
-import { createPost } from './post.js?v=17';
-import { decorate } from './decor.js?v=17';
+import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=18';
+import { createSoldier } from './soldier.js?v=18';
+import { createPost } from './post.js?v=18';
+import { decorate } from './decor.js?v=18';
 
 // ================= Grundgerüst =================
 const canvas = document.getElementById('c');
@@ -637,6 +637,73 @@ function boom(vol) {
 // ================= Eingabe & Maus-Sperre =================
 const keys = {}; let mouseDown = false, rightDown = false, locked = false, started = false, gameOver = false;
 const $ = id => document.getElementById(id);
+// ---------- Tastenbelegung (im Menü änderbar, gespeichert in wf_keys; Maustasten heißen Mouse0, Mouse1 …) ----------
+const ACTIONS = [['fwd', 'Vorwärts', 'KeyW'], ['back', 'Rückwärts', 'KeyS'], ['left', 'Links', 'KeyA'], ['right', 'Rechts', 'KeyD'],
+  ['sprint', 'Sprinten', 'ShiftLeft'], ['jump', 'Springen', 'Space'], ['crouch', 'Ducken', 'KeyC'], ['crouch2', 'Ducken (2. Taste)', 'ControlLeft'],
+  ['fire', 'Schießen', 'Mouse0'], ['aim', 'Zielen', 'Mouse2'], ['reload', 'Nachladen', 'KeyR'], ['nade', 'Granate', 'KeyG'],
+  ['w1', 'Hauptwaffe', 'Digit1'], ['w2', 'Pistole', 'Digit2'], ['board', 'Punktestand', 'Tab'], ['pause', 'Pause', 'KeyP']];
+const BIND = {};
+{
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('wf_keys')) || {}; } catch (e) {}
+  for (const [a, , def] of ACTIONS) BIND[a] = typeof saved[a] === 'string' && saved[a] ? saved[a] : def;
+}
+let layoutMap = null, capturing = null;
+const KEYNAMES = { Space: 'Leertaste', ShiftLeft: 'Shift links', ShiftRight: 'Shift rechts', ControlLeft: 'Strg links', ControlRight: 'Strg rechts', AltLeft: 'Alt', AltRight: 'Alt Gr', Tab: 'Tab', Enter: 'Enter', Backspace: 'Rücktaste', CapsLock: 'Feststelltaste',
+  ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Mouse0: 'Linke Maus', Mouse1: 'Mausrad-Klick', Mouse2: 'Rechte Maus', Mouse3: 'Maus-Taste 4', Mouse4: 'Maus-Taste 5' };
+function keyLabel(c) {
+  if (KEYNAMES[c]) return KEYNAMES[c];
+  const l = layoutMap && layoutMap.get(c); if (l && !c.startsWith('Numpad')) return l === 'ß' ? l : l.toUpperCase();
+  return c.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ');
+}
+const isBound = c => ACTIONS.some(([a]) => BIND[a] === c);
+function renderKeys() {
+  const box = $('keylist'); if (!box) return; box.innerHTML = '';
+  for (const [a, name] of ACTIONS) {
+    const row = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button');
+    s.textContent = name; b.dataset.a = a; b.textContent = capturing === a ? 'TASTE DRÜCKEN …' : keyLabel(BIND[a]); b.classList.toggle('on', capturing === a);
+    b.onclick = () => { b.blur(); capturing = a; $('keymsg').textContent = 'Drücke eine Taste oder Maustaste. Esc bricht ab.'; renderKeys(); };
+    row.append(s, b); box.append(row);
+  }
+}
+function captureKey(code) {
+  const a = capturing; capturing = null; $('keymsg').textContent = '';
+  if (code !== 'Escape' && code !== BIND[a]) {
+    // Taste schon vergeben: die beiden Belegungen tauschen, damit nichts ohne Taste bleibt
+    const other = ACTIONS.find(([o]) => o !== a && BIND[o] === code);
+    if (other) { BIND[other[0]] = BIND[a]; $('keymsg').textContent = 'Taste war schon belegt – die beiden Tasten wurden getauscht.'; }
+    BIND[a] = code; localStorage.setItem('wf_keys', JSON.stringify(BIND));
+  }
+  renderKeys();
+}
+addEventListener('keydown', e => { if (!capturing) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.code && !e.code.startsWith('Meta')) captureKey(e.code); }, true);
+addEventListener('mousedown', e => {
+  if (!capturing) return; e.preventDefault(); e.stopImmediatePropagation(); captureKey('Mouse' + e.button);
+  // den Klick, der zu dieser Maustaste gehört, nicht auch noch im Menü auslösen
+  const stop = ev => { ev.preventDefault(); ev.stopImmediatePropagation(); }; addEventListener('click', stop, true);
+  addEventListener('mouseup', ev => { ev.preventDefault(); setTimeout(() => removeEventListener('click', stop, true), 0); }, { once: true, capture: true });
+}, true);
+if ($('keyreset')) $('keyreset').onclick = () => { for (const [a, , def] of ACTIONS) BIND[a] = def; capturing = null; localStorage.removeItem('wf_keys'); $('keymsg').textContent = 'Alle Tasten sind wieder wie am Anfang.'; renderKeys(); };
+if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(m => { layoutMap = m; renderKeys(); }).catch(() => {});
+renderKeys();
+// Taste oder Maustaste gedrückt / losgelassen
+function pressKey(code, repeat) {
+  if (code === BIND.jump && player.onGround && player.alive) { player.vel.y = 5.4; player.onGround = false; player.crouch = false; }
+  if (repeat) return;
+  if (code === BIND.fire) { mouseDown = true; tryFire(true); }
+  if (code === BIND.aim) rightDown = true;
+  if (code === BIND.pause) pauseGame();
+  if (code === BIND.reload) startReload();
+  if (code === BIND.w1) selectWeapon(0); if (code === BIND.w2) selectWeapon(1);
+  if (code === BIND.nade) throwNade();
+  if (code === BIND.crouch || code === BIND.crouch2) player.crouch = !player.crouch;
+  if (code === BIND.board) showBoard(true);
+}
+function releaseKey(code) {
+  keys[code] = false;
+  if (code === BIND.fire) mouseDown = false;
+  if (code === BIND.aim) rightDown = false;
+  if (code === BIND.board) showBoard(false);
+}
 function lockGame() {
   // Maus sperren + Vollbild + Tastatursperre (Esc muss dann gehalten werden, um rauszukommen)
   let pl; try { pl = canvas.requestPointerLock({ unadjustedMovement: true }); } catch (e) { pl = null; }
@@ -648,20 +715,17 @@ function lockGame() {
 }
 function pauseGame() { if (document.pointerLockElement) document.exitPointerLock(); }
 addEventListener('keydown', e => {
+  if (!locked) { // im Menü nur der Punktestand, aber nicht beim Tippen von Name oder Code
+    if (e.code === BIND.board && !(e.target && e.target.tagName === 'INPUT')) { e.preventDefault(); showBoard(true); }
+    return;
+  }
   keys[e.code] = true;
-  if (e.code === 'Tab') { e.preventDefault(); showBoard(true); }
-  if (!locked) return;
-  if (e.code === 'KeyP') pauseGame();
-  if (e.code === 'KeyR') startReload();
-  if (e.code === 'Digit1') selectWeapon(0); if (e.code === 'Digit2') selectWeapon(1);
-  if (e.code === 'KeyG') throwNade();
-  if (e.code === 'KeyC' || e.code === 'ControlLeft') player.crouch = !player.crouch;
-  if (e.code === 'Space' && player.onGround && player.alive) { player.vel.y = 5.4; player.onGround = false; player.crouch = false; }
-  if (['Space', 'ControlLeft', 'KeyC', 'Escape'].includes(e.code)) e.preventDefault();
+  if (isBound(e.code) || e.code === 'Tab' || e.code === 'Escape') e.preventDefault();
+  pressKey(e.code, e.repeat);
 });
-addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Tab') showBoard(false); });
-addEventListener('mousedown', e => { if (!locked) return; if (e.button === 0) { mouseDown = true; tryFire(true); } if (e.button === 2) rightDown = true; });
-addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; if (e.button === 2) rightDown = false; });
+addEventListener('keyup', e => releaseKey(e.code));
+addEventListener('mousedown', e => { if (!locked) return; const c = 'Mouse' + e.button; keys[c] = true; if (e.button) e.preventDefault(); pressKey(c, false); });
+addEventListener('mouseup', e => { if (locked && e.button) e.preventDefault(); releaseKey('Mouse' + e.button); });
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('wheel', () => { if (locked) selectWeapon(player.wi === 0 ? 1 : 0); });
 addEventListener('blur', () => { mouseDown = rightDown = false; for (const k in keys) keys[k] = false; });
@@ -677,7 +741,7 @@ document.addEventListener('pointerlockchange', () => {
   locked = document.pointerLockElement === canvas;
   const menu = $('menu');
   if (!locked) {
-    mouseDown = rightDown = false; menu.classList.remove('hide');
+    mouseDown = rightDown = false; for (const k in keys) keys[k] = false; menu.classList.remove('hide');
     if (!gameOver && started) { $('play').textContent = 'WEITER'; $('sub').textContent = 'Pause – Waffe wählen und weiterspielen'; }
   } else { menu.classList.add('hide'); $('hud').classList.remove('hide'); $('lockmsg').textContent = ''; }
 });
@@ -712,8 +776,8 @@ async function renderPickImages() {
   }
   r.dispose();
 }
-const TIPS = ['Geduckt schießen macht dich genauer – und schwerer zu treffen.', 'Kopftreffer machen fast doppelten Schaden.', 'Halte Shift zum Sprinten – aber beim Sprinten kannst du nicht schießen.', 'Wirf eine Granate (G) hinter Deckung, um Gegner herauszutreiben.', 'Nachladen dauert – wechsle zur Pistole (2), wenn es eng wird.', 'Bots hören Schüsse. Die schallgedämpfte MP verrät dich weniger.', 'Mit dem Zielfernrohr: Atem anhalten durch ruhiges Stehen.'];
-setInterval(() => { if (!started || gameOver) $('tiptext').textContent = TIPS[Math.floor(Math.random() * TIPS.length)]; }, 6000);
+const TIPS = ['Geduckt schießen macht dich genauer – und schwerer zu treffen.', 'Kopftreffer machen fast doppelten Schaden.', 'Halte {sprint} zum Sprinten – aber beim Sprinten kannst du nicht schießen.', 'Wirf eine Granate ({nade}) hinter Deckung, um Gegner herauszutreiben.', 'Nachladen dauert – wechsle zur Pistole ({w2}), wenn es eng wird.', 'Bots hören Schüsse. Die schallgedämpfte MP verrät dich weniger.', 'Mit dem Zielfernrohr: Atem anhalten durch ruhiges Stehen.'];
+setInterval(() => { if (!started || gameOver) $('tiptext').textContent = TIPS[Math.floor(Math.random() * TIPS.length)].replace(/\{(\w+)\}/, (m, a) => keyLabel(BIND[a])); }, 6000);
 document.querySelectorAll('.pick').forEach(b => {
   if (b.dataset.w === primaryKey) b.classList.add('on');
   b.onclick = () => { primaryKey = b.dataset.w; localStorage.setItem('wf_primary', primaryKey); document.querySelectorAll('.pick').forEach(x => x.classList.toggle('on', x === b)); if (started && player.alive) { player.loadout[0] = ALL[primaryKey]; const w = ALL[primaryKey]; w.ammo = w.mag; w.res = w.reserve; player.wi = -1; selectWeapon(0); } };
@@ -739,7 +803,7 @@ function selectWeapon(i) {
 }
 function updateAmmo() {
   const w = cur(); $('am').textContent = w.ammo; $('ar').textContent = w.res; $('am').style.color = w.ammo <= w.mag * 0.25 ? '#ff5a5a' : '#fff';
-  $('rel').textContent = w.ammo === 0 ? (w.res ? 'R – NACHLADEN' : 'KEINE MUNITION') : ''; $('nd').textContent = '● '.repeat(player.nades).trim() || '–';
+  $('rel').textContent = w.ammo === 0 ? (w.res ? keyLabel(BIND.reload) + ' – NACHLADEN' : 'KEINE MUNITION') : ''; $('nd').textContent = '● '.repeat(player.nades).trim() || '–';
   const n = Math.min(w.mag, 40), full = Math.round(w.ammo / w.mag * n); $('bullets').innerHTML = Array.from({ length: n }, (_, i) => i < full ? '<i></i>' : '<i class=e></i>').join('');
 }
 function startReload() {
@@ -1426,8 +1490,8 @@ function updatePlayer(dt) {
     return;
   }
   const w = cur(), vm = w.model;
-  const fwd = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), side = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
-  const sprint = keys.ShiftLeft && fwd > 0 && p.ads < 0.3 && !p.crouch && !mouseDown;
+  const fwd = (keys[BIND.fwd] ? 1 : 0) - (keys[BIND.back] ? 1 : 0), side = (keys[BIND.right] ? 1 : 0) - (keys[BIND.left] ? 1 : 0);
+  const sprint = keys[BIND.sprint] && fwd > 0 && p.ads < 0.3 && !p.crouch && !mouseDown;
   let speed = (p.crouch ? 2.3 : sprint ? 7.4 : 5.0) * w.move; if (p.ads > 0.5) speed *= 0.6;
   const wish = new THREE.Vector3(side, 0, -fwd); if (wish.lengthSq()) wish.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw).multiplyScalar(speed);
   const accel = p.onGround ? 12 : 2.5;

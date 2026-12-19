@@ -112,6 +112,9 @@ canvas#c{display:block;width:100%;height:100%}
 .seg button.on{background:var(--acc);color:#1e0f00;border-color:var(--acc)}
 .keys{display:grid;grid-template-columns:repeat(2,auto 1fr);gap:4px 12px;font-size:13px;color:#bbb}
 .keys b{color:#ffd54a;font-weight:800}
+#keylist{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:8px 0}#keylist div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:#ddd}
+#keylist button{width:116px;flex:none;padding:6px 4px;background:#ffffff0d;border:1px solid #ffffff33;color:#ffd54a;font:inherit;font-weight:800;font-size:12px;cursor:pointer}#keylist button:hover{background:#ffb13b33}#keylist button.on{background:var(--acc);color:#1e0f00;font-size:11px}
+.keyhint{font-size:12px;color:#aaa}#keymsg{font-size:13px;color:#ffd54a;min-height:18px}#keyreset{align-self:flex-start;margin:4px 0 10px;padding:8px 14px;background:#ffffff14;border:1px solid var(--acc);color:#ffd54a;font:inherit;font-weight:800;font-size:12px;cursor:pointer}
 #lockmsg{color:#ff8a6a;min-height:18px;margin-top:8px;font-size:14px}
 .credit{font-size:11px;color:#8a7d66;margin-top:auto;padding-top:18px}
 #menu .right{flex:1;display:flex;align-items:flex-end;justify-content:flex-end;padding:40px}
@@ -215,20 +218,17 @@ canvas#c{display:block;width:100%;height:100%}
     <div class="set">Zielen <div class="seg" id="aim"><button data-v="1">WIE CS2</button><button data-v="0">MIT VISIER</button></div><b></b></div>
 
     <div class="sec">STEUERUNG</div>
-    <div class="keys">
-      <b>WASD</b><span>Laufen</span><b>Shift</b><span>Sprinten</span>
-      <b>Leertaste</b><span>Springen</span><b>C / Strg</b><span>Ducken</span>
-      <b>Linke Maus</b><span>Schießen</span><b>Rechte Maus</b><span>Zielen</span>
-      <b>R</b><span>Nachladen</span><b>1 / 2</b><span>Waffe wechseln</span>
-      <b>G</b><span>Granate</span><b>Tab</b><span>Punktestand</span>
-      <b>P</b><span>Pause</span><b>Esc halten</b><span>Vollbild verlassen</span>
-    </div>
+    <p class="keyhint">Klick auf eine Taste, um sie zu ändern.</p>
+    <div id="keylist"></div>
+    <p id="keymsg"></p>
+    <button id="keyreset">TASTEN ZURÜCKSETZEN</button>
+    <p class="keyhint">Mausrad: Waffe wechseln · Esc halten: Vollbild verlassen</p>
     <div class="credit">Waffenmodelle: Free CC0 Guns &amp; Explosives Pack (3dmodelscc0, CC0) · Teile: Quaternius (CC0)</div>
   </div>
   <div class="right"><div id="tips"><b>TIPP</b><span id="tiptext">Geduckt schießen macht dich genauer – und schwerer zu treffen.</span></div></div>
 </div>
 <div id="loading"><h1>WÜSTENFRONT</h1><div class="bar"><i></i></div></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script type="module" src="game.js?v=17"></script>
+<script type="module" src="game.js?v=18"></script>
 </body>
 </html>
