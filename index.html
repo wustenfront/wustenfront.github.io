@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -127,6 +127,11 @@ canvas#c{display:block;width:100%;height:100%}
 .mp button:hover,#mpcopy:hover{background:#ffb13b33}
 #mpstat{font-size:13px;color:#bbb;line-height:1.5}#mpstat.ok{color:#cfe8c0}#mpstat.bad{color:#ff8a6a}
 #mpstat .code{font-size:22px;letter-spacing:5px;color:#ffd54a}#mpn{font-size:12px;color:#aaa}
+#mproom{display:none;align-items:center;gap:14px;padding:10px 14px;border:2px solid var(--acc);background:#000a}#mproom.on{display:flex}
+#mproom small,#roomtag small{display:block;font-size:11px;letter-spacing:2px;color:#ddd;font-weight:700}
+#mproom .code{font-size:46px;line-height:1.05;letter-spacing:9px;color:#ffd54a;font-weight:900;user-select:text}#mproom button{margin-left:auto}
+#roomtag{display:none;position:absolute;top:222px;left:34px;width:140px;padding:5px 0 6px;text-align:center;background:var(--glass);border:1px solid #ffb13b88}#roomtag.on{display:block}
+#roomtag .code{font-size:26px;line-height:1.1;letter-spacing:5px;color:#ffd54a;font-weight:900}
 .hide{display:none!important}
 #loading{position:fixed;inset:0;background:#0b0805;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9;transition:opacity .6s}
 #loading h1{font-size:54px;font-style:italic;font-weight:900;letter-spacing:4px;background:linear-gradient(#fff1c8,#ffb13b 55%,#e06a12);-webkit-background-clip:text;color:transparent}
@@ -145,6 +150,7 @@ canvas#c{display:block;width:100%;height:100%}
   <div id="streak"></div>
   <canvas id="mini" width="180" height="180"></canvas>
   <div id="compass">N</div>
+  <div id="roomtag"><small>RAUM-CODE</small><span class="code"></span></div>
   <div id="score"><div class="t b" id="sb">0</div><div class="mid"><small>ZIEL</small><span id="tm">40</span></div><div class="t r" id="sr">0</div></div>
   <div id="scorebars"><div id="sbB"><i></i></div><div id="sbR"><i></i></div></div>
   <div id="feed"></div>
@@ -173,6 +179,7 @@ canvas#c{display:block;width:100%;height:100%}
     <div class="mp" id="mpbox">
       <div class="mprow"><input id="mpname" maxlength="14" placeholder="Dein Name"><button id="mphost">RAUM ERSTELLEN</button></div>
       <div class="mprow"><input id="mpcode" maxlength="4" placeholder="CODE" style="text-transform:uppercase"><button id="mpjoin">BEITRETEN</button></div>
+      <div id="mproom"><div><small>RAUM-CODE</small><span class="code"></span></div><button id="mpcopy">LINK KOPIEREN</button></div>
       <p id="mpstat">Spiel mit Freunden: Einer erstellt einen Raum, die anderen geben den Code ein.</p><span id="mpn"></span>
     </div>
 
@@ -211,12 +218,12 @@ canvas#c{display:block;width:100%;height:100%}
       <b>G</b><span>Granate</span><b>Tab</b><span>Punktestand</span>
       <b>P</b><span>Pause</span><b>Esc halten</b><span>Vollbild verlassen</span>
     </div>
-    <div class="credit">Waffenmodelle: Ultimate Gun Pack von Quaternius (CC0)</div>
+    <div class="credit">Waffenmodelle: Free CC0 Guns &amp; Explosives Pack (3dmodelscc0, CC0) · Teile: Quaternius (CC0)</div>
   </div>
   <div class="right"><div id="tips"><b>TIPP</b><span id="tiptext">Geduckt schießen macht dich genauer – und schwerer zu treffen.</span></div></div>
 </div>
 <div id="loading"><h1>WÜSTENFRONT</h1><div class="bar"><i></i></div></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script type="module" src="game.js?v=14"></script>
+<script type="module" src="game.js?v=15"></script>
 </body>
 </html>

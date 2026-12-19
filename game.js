@@ -1,9 +1,9 @@
-﻿import * as THREE from 'three';
+import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=14';
-import { createSoldier } from './soldier.js?v=14';
-import { createPost } from './post.js?v=14';
-import { decorate } from './decor.js?v=14';
+import { buildWeapons, casingGeo, MAT, applyModels } from './weapons.js?v=15';
+import { createSoldier } from './soldier.js?v=15';
+import { createPost } from './post.js?v=15';
+import { decorate } from './decor.js?v=15';
 
 // ================= Grundgerüst =================
 const canvas = document.getElementById('c');
@@ -640,7 +640,7 @@ function lockGame() {
   // Maus sperren + Vollbild + Tastatursperre (Esc muss dann gehalten werden, um rauszukommen)
   let pl; try { pl = canvas.requestPointerLock({ unadjustedMovement: true }); } catch (e) { pl = null; }
   if (pl && pl.catch) pl.catch(() => { try { const p2 = canvas.requestPointerLock(); if (p2 && p2.catch) p2.catch(() => { $('lockmsg').textContent = 'Kurz warten und nochmal klicken.'; }); } catch (e) {} });
-  if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => {
+  if (!window.WF_PORTAL && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => {
     if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape', 'Tab', 'MetaLeft', 'MetaRight']).catch(() => {});
     if (!document.pointerLockElement) canvas.requestPointerLock();
   }).catch(() => {});
@@ -899,7 +899,7 @@ function showBoard(on) {
   const b = $('board'); b.style.display = on ? 'block' : 'none'; if (!on) return;
   const row = s => `<tr class="${s.isPlayer ? 'me' : ''}"><td>${s.isPlayer ? 'Du' : (s.human ? '' : 'BOT ') + s.name}</td><td>${s.kills}</td><td>${s.deaths}</td></tr>`;
   const team = t => soldiers.filter(s => s.team === t && !s.disabled).sort((a, c) => c.kills - a.kills).map(row).join('');
-  b.innerHTML = `<div class="tb"><h3 class="cb">BLAU ${score.b}</h3><table><tr><th>Name</th><th>K</th><th>T</th></tr>${team('b')}</table></div><div class="tb"><h3 class="cr">ROT ${score.r}</h3><table><tr><th>Name</th><th>K</th><th>T</th></tr>${team('r')}</table></div>`;
+  b.innerHTML = (NET.role ? `<h3 style="text-align:center"><span>RAUM-CODE</span> <span style="color:#ffd54a;letter-spacing:5px">${NET.code}</span></h3>` : '') + `<div class="tb"><h3 class="cb">BLAU ${score.b}</h3><table><tr><th>Name</th><th>K</th><th>T</th></tr>${team('b')}</table></div><div class="tb"><h3 class="cr">ROT ${score.r}</h3><table><tr><th>Name</th><th>K</th><th>T</th></tr>${team('r')}</table></div>`;
 }
 function endGame(team) {
   if (gameOver) return; gameOver = true; if (NET.role === 'host') bcast({ t: 'end', team }); document.exitPointerLock(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -1063,11 +1063,16 @@ function botNade(b, target) {
 const NET = { role: null, peer: null, conns: new Map(), conn: null, code: '', myId: 'h', sendT: 0, snapT: 0, fire: 0, byId: new Map(), applying: false, nextId: 1 };
 const PEER_OPTS = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] } };
 const PEER_PREFIX = 'wuestenfront-v1-';
-let myName = localStorage.getItem('wf_name') || ('Spieler' + Math.floor(Math.random() * 900 + 100)); localStorage.setItem('wf_name', myName);
+let myName = localStorage.getItem('wf_name') || ((window.LANG === 'en' ? 'Player' : 'Spieler') + Math.floor(Math.random() * 900 + 100)); localStorage.setItem('wf_name', myName);
 player.id = 'h'; bots.forEach((b, i) => { b.id = 'b' + i; NET.byId.set(b.id, b); });
 const sById = id => id === NET.myId ? player : NET.byId.get(id);
 const r2 = v => Math.round(v * 100) / 100;
 function mpStat(t, cls) { const e = $('mpstat'); if (e) { e.innerHTML = t; e.className = cls || ''; } }
+// Raum-Code gross im Menue und klein im Spiel anzeigen (eigene Felder, damit Meldungen ihn nicht ueberschreiben)
+function showRoomCode(on) {
+  for (const id of ['mproom', 'roomtag']) { const e = $(id); if (!e) continue; e.querySelector('.code').textContent = on ? NET.code : ''; e.classList.toggle('on', on); }
+  $('mpcopy').onclick = () => { navigator.clipboard?.writeText(joinLink(NET.code)); $('mpcopy').textContent = 'KOPIERT ✓'; };
+}
 function netSend(conn, msg) { try { if (conn && conn.open) conn.send(msg); } catch (e) {} }
 function bcast(msg, except) { for (const [id, c] of NET.conns) if (id !== except) netSend(c, msg); }
 
@@ -1105,7 +1110,7 @@ function setMyTeam(team) {
   player.flash = makeFlash(); player.flash.scale.setScalar(0.45); player.m.muzzle.add(player.flash); giveGun(player);
 }
 function makeCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 4; i++) c += A[(Math.random() * A.length) | 0]; return c; }
-function joinLink(code) { return location.origin + location.pathname + '?join=' + code; }
+function joinLink(code) { if (window.WF_INVITE) { try { const l = window.WF_INVITE(code); if (l) return l; } catch (e) {} } return location.origin + location.pathname + '?join=' + code; }
 
 // ---------- Raum erstellen (Server) ----------
 function hostRoom() {
@@ -1115,8 +1120,7 @@ function hostRoom() {
   const peer = new Peer(PEER_PREFIX + NET.code, PEER_OPTS); NET.peer = peer;
   peer.on('open', () => {
     NET.role = 'host';
-    mpStat(`Raum-Code: <b class="code">${NET.code}</b> <button id="mpcopy">LINK KOPIEREN</button><br><small>Freunde geben den Code ein oder öffnen den Link. Dann klick auf SPIELEN.</small>`, 'ok');
-    $('mpcopy').onclick = () => { navigator.clipboard?.writeText(joinLink(NET.code)); $('mpcopy').textContent = 'KOPIERT ✓'; };
+    showRoomCode(true); mpStat('Freunde geben den Code ein oder öffnen den Link. Dann klick auf SPIELEN.', 'ok');
     $('mpbox').classList.add('on');
   });
   peer.on('error', e => { if (e.type === 'unavailable-id') { peer.destroy(); NET.peer = null; hostRoom(); return; } mpStat('Fehler: ' + (e.type || e.message), 'bad'); });
@@ -1182,7 +1186,7 @@ function joinRoom(code) {
     const to = setTimeout(() => { if (NET.role !== 'client') mpStat('Raum nicht gefunden. Code richtig? Ist der Ersteller noch im Spiel?', 'bad'); }, 9000);
     conn.on('open', () => { netSend(conn, { t: 'hello', name: myName }); });
     conn.on('data', d => { clearTimeout(to); clientRecv(d); });
-    conn.on('close', () => { if (NET.role === 'client') { mpStat('Verbindung zum Raum verloren.', 'bad'); feed('<span class="cr">Verbindung zum Raum verloren</span>'); setTimeout(() => { location.href = location.pathname + location.hash; }, 2500); } });
+    conn.on('close', () => { if (NET.role === 'client') { showRoomCode(false); mpStat('Verbindung zum Raum verloren.', 'bad'); feed('<span class="cr">Verbindung zum Raum verloren</span>'); setTimeout(() => { location.href = location.pathname + location.hash; }, 2500); } });
   });
   peer.on('error', e => mpStat(e.type === 'peer-unavailable' ? 'Raum ' + code + ' nicht gefunden.' : 'Fehler: ' + (e.type || e.message), 'bad'));
 }
@@ -1196,7 +1200,7 @@ function clientRecv(d) {
     for (const b of bots) { b.alive = false; b.deathT = 9; b.m.root.visible = false; }
     for (const h of d.humans) addRemote(h.id, h.name, h.team);
     score.b = d.score[0]; score.r = d.score[1]; updateScore();
-    mpStat(`Verbunden mit Raum <b class="code">${NET.code}</b> – du bist in Team <b class="${d.team === 'b' ? 'cb' : 'cr'}">${d.team === 'b' ? 'BLAU' : 'ROT'}</b>. Klick auf SPIELEN!`, 'ok');
+    showRoomCode(true); mpStat(`Verbunden mit Raum <b class="code">${NET.code}</b> – du bist in Team <b class="${d.team === 'b' ? 'cb' : 'cr'}">${d.team === 'b' ? 'BLAU' : 'ROT'}</b>. Klick auf SPIELEN!`, 'ok');
     $('mpbox').classList.add('on'); $('play').textContent = 'SPIELEN';
     return;
   }
@@ -1609,5 +1613,7 @@ let hurtFlash = 0;
 let post = null;
 try { post = createPost(renderer, scene, camera, vmScene, vmCam); } catch (e) { console.warn('Nachbearbeitung aus', e); }
 addEventListener('resize', () => { if (post) post.setSize(innerWidth, innerHeight); });
+// Für das CrazyGames-Paket (crazy.js): Spielzustand lesen, Ton stummschalten
+window.WF = { get started() { return started; }, get gameOver() { return gameOver; }, get paused() { return started && !gameOver && !locked && !NET.role; }, get code() { return NET.code; }, get role() { return NET.role; }, mute(on) { if (master) master.gain.value = on ? 0 : settings.vol; } };
 if (location.hash === '#autotest') window.__wf = { bots, soldiers, NET, score, player, ALL, kill, damage, camera, get now() { return now; }, rd(v) { rightDown = v; }, shoot, rayWorld };
 loop();
