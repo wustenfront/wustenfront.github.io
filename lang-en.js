@@ -33,6 +33,8 @@ window.WF_EN = {
     'Getötet von': 'Killed by', 'Raum-Code:': 'Room code:', 'RAUM-CODE': 'ROOM CODE', 'Freunde geben den Code ein oder öffnen den Link. Dann klick auf SPIELEN.': 'Friends enter the code or open the link. Then click PLAY.',
     'Verbunden mit Raum': 'Connected to room', '– du bist in Team': '– you are on team', '. Klick auf SPIELEN!': '. Click PLAY!', 'Selbst erwischt': 'You got yourself', 'Du': 'You',
     'R – NACHLADEN': 'R – RELOAD', 'KEINE MUNITION': 'NO AMMO', 'Kurz warten und nochmal klicken.': 'Wait a moment and click again.',
+    'NACHLADEN': 'RELOAD', 'TAKTISCH': 'TACTICAL', 'Empfindlichkeit': 'Sensitivity', 'WEITERSPIELEN': 'CONTINUE', 'Klicken zum Weiterspielen': 'Click to keep playing', 'Bitte dreh dein Handy quer': 'Please rotate your device',
+    'Waffen': 'Weapons', 'Match': 'Match', 'Online': 'Online', 'Setup': 'Setup', 'Tasten': 'Keys', 'AUTO': 'AUTO', 'Einsatzbereit': 'Ready for action', '3D Shooter': '3D Shooter',
     'SIEG!': 'VICTORY!', 'NIEDER': 'DEFEAT', 'LAGE': '',
     'BLAU': 'BLUE', 'ROT': 'RED', 'Name': 'Name', 'K': 'K', 'T': 'D',
     'DOPPELABSCHUSS': 'DOUBLE KILL', 'DREIFACHABSCHUSS': 'TRIPLE KILL', 'AMOKLAUF': 'RAMPAGE', 'UNAUFHALTSAM': 'UNSTOPPABLE', 'LEGENDÄR': 'LEGENDARY',

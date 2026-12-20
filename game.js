@@ -425,7 +425,8 @@ const fx = [];
 const sparkGeo = new THREE.BoxGeometry(0.04, 0.04, 0.04);
 const sparkM = new THREE.MeshBasicMaterial({ color: 0xffc860 });
 const dustM = new THREE.MeshBasicMaterial({ color: 0xc9a774, transparent: true, opacity: 0.8 });
-const bloodM = new THREE.MeshBasicMaterial({ color: 0x8a0a0a });
+const NO_BLOOD = window.WF_PORTAL === 'poki'; // Poki: kein Blut, stattdessen Staub
+const bloodM = new THREE.MeshBasicMaterial({ color: NO_BLOOD ? 0xe8c98a : 0x8a0a0a });
 function particles(p, n, mat, speed, life, grav = 9, size = 1) {
   for (let i = 0; i < n; i++) {
     const m = new THREE.Mesh(sparkGeo, mat); m.position.copy(p); m.scale.setScalar(size * (0.6 + Math.random()));
@@ -657,6 +658,7 @@ function boom(vol) {
 }
 
 // ================= Eingabe & Maus-Sperre =================
+const stick = { x: 0, y: 0 }; // Touch-Stick (poki.js)
 const keys = {}; let mouseDown = false, rightDown = false, locked = false, started = false, gameOver = false;
 const $ = id => document.getElementById(id);
 // ---------- Tastenbelegung (im Menü änderbar, gespeichert in wf_keys; Maustasten heißen Mouse0, Mouse1 …) ----------
@@ -727,6 +729,7 @@ function releaseKey(code) {
   if (code === BIND.board) showBoard(false);
 }
 function lockGame() {
+  if (window.WF_TOUCH) { applyLock(true); return; } // Handy/Tablet: keine Maussperre nötig (poki.js)
   // Maus sperren + Vollbild + Tastatursperre (Esc muss dann gehalten werden, um rauszukommen)
   let pl; try { pl = canvas.requestPointerLock({ unadjustedMovement: true }); } catch (e) { pl = null; }
   if (pl && pl.catch) pl.catch(() => { try { const p2 = canvas.requestPointerLock(); if (p2 && p2.catch) p2.catch(() => { $('lockmsg').textContent = 'Kurz warten und nochmal klicken.'; }); } catch (e) {} });
@@ -735,7 +738,7 @@ function lockGame() {
     if (!document.pointerLockElement) canvas.requestPointerLock();
   }).catch(() => {});
 }
-function pauseGame() { if (document.pointerLockElement) document.exitPointerLock(); }
+function pauseGame() { if (window.WF_TOUCH) { applyLock(false); return; } if (document.pointerLockElement) document.exitPointerLock(); }
 addEventListener('keydown', e => {
   if (!locked) { // im Menü nur der Punktestand, aber nicht beim Tippen von Name oder Code
     if (e.code === BIND.board && !(e.target && e.target.tagName === 'INPUT')) { e.preventDefault(); showBoard(true); }
@@ -759,14 +762,15 @@ addEventListener('mousemove', e => {
   player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch));
   swayX += e.movementX * 0.00022; swayY += e.movementY * 0.00022;
 });
-document.addEventListener('pointerlockchange', () => {
-  locked = document.pointerLockElement === canvas;
+document.addEventListener('pointerlockchange', () => applyLock(document.pointerLockElement === canvas));
+function applyLock(on) {
+  locked = on;
   const menu = $('menu');
   if (!locked) {
     mouseDown = rightDown = false; for (const k in keys) keys[k] = false; menu.classList.remove('hide');
     if (!gameOver && started) { $('play').textContent = 'WEITER'; $('sub').textContent = 'Pause – Waffe wählen und weiterspielen'; }
   } else { menu.classList.add('hide'); $('hud').classList.remove('hide'); $('lockmsg').textContent = ''; }
-});
+}
 document.addEventListener('pointerlockerror', () => { $('lockmsg').textContent = 'Kurz warten und nochmal klicken.'; });
 canvas.addEventListener('click', () => { if (started && !locked && !gameOver) lockGame(); });
 let mouseSens = +(localStorage.getItem('wf_sens') || 2), adsSens = +(localStorage.getItem('wf_adssens') || 1);
@@ -825,7 +829,7 @@ function selectWeapon(i) {
 }
 function updateAmmo() {
   const w = cur(); $('am').textContent = w.ammo; $('ar').textContent = w.res; $('am').style.color = w.ammo <= w.mag * 0.25 ? '#ff5a5a' : '#fff';
-  $('rel').textContent = w.ammo === 0 ? (w.res ? keyLabel(BIND.reload) + ' – NACHLADEN' : 'KEINE MUNITION') : ''; $('nd').textContent = '● '.repeat(player.nades).trim() || '–';
+  $('rel').textContent = w.ammo === 0 ? (w.res ? (window.WF_TOUCH ? '' : keyLabel(BIND.reload) + ' – ') + 'NACHLADEN' : 'KEINE MUNITION') : ''; $('nd').textContent = '● '.repeat(player.nades).trim() || '–';
   const n = Math.min(w.mag, 40), full = Math.round(w.ammo / w.mag * n); $('bullets').innerHTML = Array.from({ length: n }, (_, i) => i < full ? '<i></i>' : '<i class=e></i>').join('');
 }
 function startReload() {
@@ -990,7 +994,7 @@ function showBoard(on) {
   b.innerHTML = (NET.role ? `<h3 style="text-align:center"><span>RAUM-CODE</span> <span style="color:#ffd54a;letter-spacing:5px">${NET.code}</span></h3>` : '') + `<div class="tb"><h3 class="cb">BLAU ${score.b}</h3><table><tr><th>Name</th><th>K</th><th>T</th></tr>${team('b')}</table></div><div class="tb"><h3 class="cr">ROT ${score.r}</h3><table><tr><th>Name</th><th>K</th><th>T</th></tr>${team('r')}</table></div>`;
 }
 function endGame(team) {
-  if (gameOver) return; gameOver = true; if (NET.role === 'host') bcast({ t: 'end', team }); document.exitPointerLock(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (gameOver) return; gameOver = true; if (NET.role === 'host') bcast({ t: 'end', team }); if (window.WF_TOUCH) applyLock(false); else document.exitPointerLock(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   const m = $('menu'); m.classList.remove('hide');
   m.querySelector('h1').innerHTML = team === player.team ? 'SIEG!' : 'NIEDER<br>LAGE'; endKillcam(); $('dead').style.display = 'none'; $('killcamTag').style.display = 'none';
   $('sub').innerHTML = `Blau ${score.b} : ${score.r} Rot<br>Deine Abschüsse: ${player.kills} – Tode: ${player.deaths}`;
@@ -1432,6 +1436,7 @@ function spawnDamageNum(v, amount, head) {
 }
 const bloodDecalM = new THREE.MeshBasicMaterial({ color: 0x5a0606, transparent: true, opacity: 0.75, polygonOffset: true, polygonOffsetFactor: -3, depthWrite: false });
 function bloodSplat(p) {
+  if (NO_BLOOD) return;
   const r = 0.15 + Math.random() * 0.25; const d = new THREE.Mesh(new THREE.CircleGeometry(r, 10), bloodDecalM);
   d.rotation.x = -Math.PI / 2; d.position.set(p.x + (Math.random() - .5) * 0.8, p.y + 0.015, p.z + (Math.random() - .5) * 0.8); d.scale.x = 0.6 + Math.random() * 0.8; scene.add(d); decals.push(d);
   if (decals.length > 90) scene.remove(decals.shift());
@@ -1512,10 +1517,10 @@ function updatePlayer(dt) {
     return;
   }
   const w = cur(), vm = w.model;
-  const fwd = (keys[BIND.fwd] ? 1 : 0) - (keys[BIND.back] ? 1 : 0), side = (keys[BIND.right] ? 1 : 0) - (keys[BIND.left] ? 1 : 0);
+  const fwd = (keys[BIND.fwd] ? 1 : 0) - (keys[BIND.back] ? 1 : 0) + stick.y, side = (keys[BIND.right] ? 1 : 0) - (keys[BIND.left] ? 1 : 0) + stick.x;
   const sprint = keys[BIND.sprint] && fwd > 0 && p.ads < 0.3 && !p.crouch && !mouseDown;
   let speed = (p.crouch ? 2.3 : sprint ? 7.4 : 5.0) * w.move; if (p.ads > 0.5) speed *= 0.6;
-  const wish = new THREE.Vector3(side, 0, -fwd); if (wish.lengthSq()) wish.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw).multiplyScalar(speed);
+  const wish = new THREE.Vector3(side, 0, -fwd); if (wish.lengthSq() > 1) wish.normalize(); if (wish.lengthSq()) wish.applyAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw).multiplyScalar(speed);
   const accel = p.onGround ? 12 : 2.5;
   p.vel.x += (wish.x - p.vel.x) * Math.min(1, dt * accel); p.vel.z += (wish.z - p.vel.z) * Math.min(1, dt * accel);
   p.vel.y -= 16 * dt;
@@ -1742,6 +1747,10 @@ let post = null;
 try { post = createPost(renderer, scene, camera, vmScene, vmCam); } catch (e) { console.warn('Nachbearbeitung aus', e); }
 addEventListener('resize', () => { if (post) post.setSize(innerWidth, innerHeight); });
 // Für das CrazyGames-Paket (crazy.js): Spielzustand lesen, Ton stummschalten
-window.WF = { get started() { return started; }, get gameOver() { return gameOver; }, get paused() { return started && !gameOver && !locked && !NET.role; }, get code() { return NET.code; }, get role() { return NET.role; }, mute(on) { if (master) master.gain.value = on ? 0 : settings.vol; } };
+window.WF = { get started() { return started; }, get gameOver() { return gameOver; }, get paused() { return started && !gameOver && !locked && !NET.role; }, get code() { return NET.code; }, get role() { return NET.role; }, mute(on) { if (master) master.gain.value = on ? 0 : settings.vol; },
+  // Touch-Steuerung (poki.js)
+  get locked() { return locked; }, get crouch() { return player.crouch; }, get aiming() { return rightDown; }, stick, pause: pauseGame,
+  press(a) { keys[BIND[a]] = true; pressKey(BIND[a], false); }, release(a) { releaseKey(BIND[a]); }, swap() { selectWeapon(player.wi === 0 ? 1 : 0); },
+  look(dx, dy) { if (!locked || !player.alive) return; const s = 0.0021 * mouseSens * (player.ads > 0.5 ? Math.max(0.25, camera.fov / BASE_FOV) * adsSens : 1); player.yaw -= dx * s; player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch - dy * s)); } };
 if (location.hash === '#autotest') window.__wf = { scene, boxes, THREE, MAPID, bots, soldiers, NET, score, player, ALL, kill, damage, camera, get now() { return now; }, rd(v) { rightDown = v; }, shoot, rayWorld };
 loop();
