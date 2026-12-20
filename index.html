@@ -337,6 +337,171 @@ html[lang=en] .pick.on:before{content:"ACTIVE"}
   #menu h1{font-size:34px}#menu .tagline{margin-top:4px}#sub{margin:6px 0 8px}.btn{padding:11px 18px;font-size:18px}
   #menu .left>.wf-scroll{flex:none;overflow:visible}
 }
+
+/* ===== Menü-Feinschliff: klare Hierarchie, mehr Tiefe, bessere Bedienbarkeit ===== */
+:root{
+  --acc:#ffc15a;
+  --acc2:#f07825;
+  --glass:rgba(12,10,8,.78);
+  --panel:rgba(13,11,9,.94);
+  --border:rgba(255,224,184,.13);
+  --border-strong:rgba(255,190,92,.62);
+  --muted:#b6a58d;
+}
+#menu{
+  background:
+    radial-gradient(ellipse at 74% 22%,rgba(226,116,34,.16),transparent 34%),
+    radial-gradient(ellipse at 88% 78%,rgba(255,190,92,.08),transparent 30%),
+    linear-gradient(90deg,rgba(5,5,5,.97) 0%,rgba(9,8,7,.91) 39%,rgba(8,7,6,.42) 72%,rgba(5,4,3,.18) 100%);
+}
+#menu .left{
+  width:min(590px,100%);
+  padding:clamp(20px,3vh,34px) clamp(20px,3vw,38px) 18px;
+  background:linear-gradient(145deg,rgba(17,14,11,.94),rgba(8,8,8,.88));
+  border-right:1px solid rgba(255,190,92,.2);
+  box-shadow:24px 0 80px rgba(0,0,0,.62),inset -1px 0 rgba(255,255,255,.025);
+}
+.wf-hero{align-items:center}
+.wf-kicker{
+  display:flex;align-items:center;gap:9px;
+  letter-spacing:3px;color:#ffc66d;
+}
+.wf-kicker:before{
+  content:"";width:22px;height:2px;background:var(--acc);
+  box-shadow:0 0 12px rgba(255,177,59,.65);
+}
+#menu h1{
+  font-size:clamp(46px,5.2vw,64px);
+  letter-spacing:2px;line-height:.9;
+  background:linear-gradient(180deg,#fff9e9 0%,#ffd17a 48%,#e97825 100%);
+  -webkit-background-clip:text;
+  filter:drop-shadow(0 8px 22px rgba(0,0,0,.75));
+}
+#menu .tagline{
+  display:inline-flex;align-items:center;gap:8px;
+  margin-top:12px;padding:7px 10px;
+  border:1px solid rgba(255,190,92,.2);
+  border-radius:3px;background:rgba(255,177,59,.055);
+  color:#e7c99c;font-size:10px;letter-spacing:2.1px;
+}
+#menu .tagline:before{
+  content:"";width:6px;height:6px;border-radius:50%;
+  background:#ffb13b;box-shadow:0 0 9px #ff9a2e;
+}
+#sub{color:#c5b8a5;margin:10px 0 16px;font-size:13px}
+.btn{
+  position:relative;overflow:hidden;
+  min-height:56px;padding:15px 24px;
+  border-radius:3px;letter-spacing:4.5px;
+  background:linear-gradient(105deg,#ffda88 0%,#ffb13b 48%,#ed741f 100%);
+  box-shadow:0 9px 30px rgba(238,117,31,.24),inset 0 1px rgba(255,255,255,.62);
+}
+.btn:before{
+  content:"";position:absolute;inset:0 auto 0 -35%;width:24%;
+  transform:skewX(-22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);
+  transition:left .45s ease;
+}
+.btn:hover:before{left:120%}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn:focus-visible,.wf-tab:focus-visible,.pick:focus-visible,
+.maps button:focus-visible,.seg button:focus-visible,
+.mp button:focus-visible,#keylist button:focus-visible,#keyreset:focus-visible{
+  outline:2px solid #ffe0a0;outline-offset:3px;
+}
+.wf-tabs{
+  gap:4px;margin:12px 0 16px;padding:5px;
+  border:1px solid rgba(255,220,170,.12);
+  background:rgba(0,0,0,.38);border-radius:5px;
+}
+.wf-tab{
+  position:relative;padding:11px 5px;
+  color:#a99b88;font-size:10px;letter-spacing:1.05px;
+  border-radius:3px;
+}
+.wf-tab.active{
+  color:#ffe0a0;
+  background:linear-gradient(180deg,rgba(255,177,59,.19),rgba(255,122,24,.07));
+  box-shadow:inset 0 0 0 1px rgba(255,190,92,.34);
+}
+.wf-tab.active:after{
+  content:"";position:absolute;left:25%;right:25%;bottom:-1px;height:2px;
+  background:var(--acc);box-shadow:0 0 9px rgba(255,177,59,.7);
+}
+.wf-scroll{padding:2px 8px 8px 1px;scrollbar-gutter:stable}
+.sec{
+  margin:8px 0 12px;color:#ffc15a;
+  font-size:10px;letter-spacing:3px;
+}
+.sec:before{
+  content:"";width:4px;height:12px;background:var(--acc);
+  box-shadow:0 0 10px rgba(255,177,59,.45);
+}
+.wf-card{
+  padding:15px;margin-bottom:16px;
+  border-radius:5px;border-color:rgba(255,220,170,.12);
+  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.014));
+  box-shadow:inset 0 1px rgba(255,255,255,.025),0 10px 24px rgba(0,0,0,.12);
+}
+.picks,.maps{gap:9px}
+.pick{
+  min-height:160px;padding:12px;
+  border-radius:5px;border-color:rgba(255,220,170,.13);
+  background:linear-gradient(155deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+}
+.pick:hover{border-color:rgba(255,204,130,.48);box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.pick.on{
+  border-color:#ffbf59;
+  background:linear-gradient(155deg,rgba(255,177,59,.19),rgba(255,122,24,.045));
+  box-shadow:inset 0 0 0 1px rgba(255,177,59,.28),0 8px 24px rgba(0,0,0,.25);
+}
+.pick img{height:74px;margin-bottom:3px}
+.pick b{font-size:12px;letter-spacing:1px}
+.pick small{font-size:10px;color:#b9aa94}
+.stat{font-size:9.5px;color:#cfc2b0}
+.stat span{width:58px}
+.stat i{background:rgba(255,255,255,.1)}
+.maps button{
+  min-height:74px;border-radius:5px;
+  border-color:rgba(255,220,170,.13);
+  background:linear-gradient(145deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+}
+.maps button.on{border-color:#ffbf59;color:#ffdc9b}
+.maps b{font-size:11px;letter-spacing:1.2px}
+.maps small{color:#b4a58f}
+.set{margin:11px 0;color:#e8ddce}
+.set input[type="range"]{accent-color:#ffb13b}
+.seg{background:rgba(0,0,0,.38);border-color:rgba(255,220,170,.13)}
+.seg button{padding:7px 5px}
+.seg button.on{background:linear-gradient(135deg,#ffd27a,#f49a36);color:#211306}
+#keylist{gap:7px 10px}
+#keylist div{padding:7px 9px;border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.025)}
+#keylist button{border-color:rgba(255,190,92,.22);background:rgba(255,177,59,.07)}
+.mp input{border-color:rgba(255,220,170,.15);background:rgba(0,0,0,.42)}
+.mp input:focus{box-shadow:0 0 0 3px rgba(255,177,59,.1)}
+.mp button,#mpcopy{background:rgba(255,177,59,.12)}
+.credit{color:#93836d;letter-spacing:.15px}
+#tips{
+  max-width:320px;padding:16px 18px;
+  border-radius:5px;border:1px solid rgba(255,220,170,.16);
+  border-left:3px solid #ffb13b;
+  background:linear-gradient(135deg,rgba(12,10,8,.86),rgba(12,10,8,.66));
+}
+#tips b{color:#ffc15a;letter-spacing:2.8px}
+@media (max-width:760px){
+  #menu .left{padding:18px 16px 14px}
+  #menu h1{font-size:clamp(42px,12vw,56px)}
+  .wf-tab{font-size:9px;letter-spacing:.7px;padding:10px 3px}
+  .wf-scroll{padding-right:3px}
+  .pick{min-height:150px}
+}
+@media (max-height:700px) and (min-width:761px){
+  #menu .left{padding-top:14px;padding-bottom:12px}
+  #menu h1{font-size:42px}
+  .wf-tabs{margin:8px 0 10px}
+  .pick{min-height:145px}
+}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head>
