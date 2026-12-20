@@ -332,175 +332,261 @@ html[lang=en] .pick.on:before{content:"ACTIVE"}
 /* Niedrige Fenster: das ganze Menü scrollt statt nur der Tab-Inhalt */
 .wf-scroll{min-height:0}
 #menu .left>*{flex-shrink:0}#menu .left>.wf-scroll{flex-shrink:1}
-@media (max-height:640px){
-  #menu .left{overflow-y:auto;padding:16px 24px}
-  #menu h1{font-size:34px}#menu .tagline{margin-top:4px}#sub{margin:6px 0 8px}.btn{padding:11px 18px;font-size:18px}
-  #menu .left>.wf-scroll{flex:none;overflow:visible}
-}
 
-/* ===== Menü-Feinschliff: klare Hierarchie, mehr Tiefe, bessere Bedienbarkeit ===== */
-:root{
-  --acc:#ffc15a;
-  --acc2:#f07825;
-  --glass:rgba(12,10,8,.78);
-  --panel:rgba(13,11,9,.94);
-  --border:rgba(255,224,184,.13);
-  --border-strong:rgba(255,190,92,.62);
-  --muted:#b6a58d;
-}
-#menu{
+
+
+/* ===== KOMPLETT NEUES MENÜ: COMMAND CENTER / INDUSTRIAL TACTICAL ===== */
+#menu.command-menu{
+  --neo:#c8f169;--neo-dim:rgba(200,241,105,.13);
+  --ink:#080b0c;--panel:#101719;--line:rgba(204,225,214,.12);
+  position:fixed;inset:0;display:block;overflow:auto;color:#e8eee8;
   background:
-    radial-gradient(ellipse at 74% 22%,rgba(226,116,34,.16),transparent 34%),
-    radial-gradient(ellipse at 88% 78%,rgba(255,190,92,.08),transparent 30%),
-    linear-gradient(90deg,rgba(5,5,5,.97) 0%,rgba(9,8,7,.91) 39%,rgba(8,7,6,.42) 72%,rgba(5,4,3,.18) 100%);
+    linear-gradient(rgba(7,11,12,.84),rgba(7,11,12,.94)),
+    repeating-linear-gradient(0deg,transparent 0 59px,rgba(180,210,190,.045) 60px),
+    repeating-linear-gradient(90deg,transparent 0 59px,rgba(180,210,190,.045) 60px),
+    radial-gradient(ellipse at 82% 18%,#34433b 0%,#111b1c 42%,#080b0c 78%);
+  font-family:Inter,"Segoe UI",system-ui,sans-serif;
+}
+#menu.command-menu:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;
+  background:repeating-linear-gradient(115deg,transparent 0 120px,rgba(200,241,105,.08) 121px,transparent 122px 240px);
 }
 #menu .left{
-  width:min(590px,100%);
-  padding:clamp(20px,3vh,34px) clamp(20px,3vw,38px) 18px;
-  background:linear-gradient(145deg,rgba(17,14,11,.94),rgba(8,8,8,.88));
-  border-right:1px solid rgba(255,190,92,.2);
-  box-shadow:24px 0 80px rgba(0,0,0,.62),inset -1px 0 rgba(255,255,255,.025);
+  width:100%;height:auto;min-height:100%;padding:0 4.2vw 18px;
+  display:flex;flex-direction:column;overflow:visible;
+  background:transparent;border:0;box-shadow:none;backdrop-filter:none;
 }
-.wf-hero{align-items:center}
-.wf-kicker{
-  display:flex;align-items:center;gap:9px;
-  letter-spacing:3px;color:#ffc66d;
+.menu-topline{
+  height:58px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);font-size:10px;letter-spacing:2px;color:#87958c;
 }
-.wf-kicker:before{
-  content:"";width:22px;height:2px;background:var(--acc);
-  box-shadow:0 0 12px rgba(255,177,59,.65);
+.brand-mark,.server-status{display:flex;align-items:center;gap:12px}
+.brand-icon{
+  width:28px;height:28px;display:grid;place-items:center;
+  border:1px solid var(--neo);color:var(--neo);font-weight:900;font-size:15px;
+  transform:skew(-8deg);
 }
+.brand-mark b{color:#dce7dc}
+.server-status i{width:7px;height:7px;border-radius:50%;background:var(--neo);box-shadow:0 0 12px var(--neo)}
+.server-status span{padding-left:12px;border-left:1px solid var(--line);color:#c3cec4}
+#menu .wf-hero{
+  min-height:235px;display:flex;align-items:center;justify-content:space-between;
+  gap:40px;padding:35px 0 28px;border-bottom:1px solid var(--line);
+}
+.wf-kicker{font-size:10px;letter-spacing:4px;color:var(--neo);font-weight:800;margin-bottom:12px}
+.wf-kicker:before{content:"// ";color:#72846f}
 #menu h1{
-  font-size:clamp(46px,5.2vw,64px);
-  letter-spacing:2px;line-height:.9;
-  background:linear-gradient(180deg,#fff9e9 0%,#ffd17a 48%,#e97825 100%);
-  -webkit-background-clip:text;
-  filter:drop-shadow(0 8px 22px rgba(0,0,0,.75));
+  font-size:clamp(54px,7vw,100px);font-style:normal;font-weight:950;
+  letter-spacing:-5px;line-height:.78;color:#edf2e9;
+  background:none;-webkit-background-clip:initial;filter:none;
 }
+#menu h1 br{display:block}
+#menu .title-period{color:var(--neo)}
 #menu .tagline{
-  display:inline-flex;align-items:center;gap:8px;
-  margin-top:12px;padding:7px 10px;
-  border:1px solid rgba(255,190,92,.2);
-  border-radius:3px;background:rgba(255,177,59,.055);
-  color:#e7c99c;font-size:10px;letter-spacing:2.1px;
+  display:inline-block;margin-top:18px;padding:7px 10px;
+  color:var(--neo);background:var(--neo-dim);border-left:2px solid var(--neo);
+  font-size:10px;letter-spacing:2px;font-weight:800;
 }
-#menu .tagline:before{
-  content:"";width:6px;height:6px;border-radius:50%;
-  background:#ffb13b;box-shadow:0 0 9px #ff9a2e;
-}
-#sub{color:#c5b8a5;margin:10px 0 16px;font-size:13px}
+#sub{color:#9ba99f;font-size:13px;margin:12px 0 0;min-height:18px}
+.hero-action{width:min(330px,34%);align-self:center}
+.hero-index{font-size:10px;letter-spacing:3px;color:#84938a;margin-bottom:10px}
+.hero-index b{color:var(--neo);font-size:14px;margin-left:8px}
 .btn{
-  position:relative;overflow:hidden;
-  min-height:56px;padding:15px 24px;
-  border-radius:3px;letter-spacing:4.5px;
-  background:linear-gradient(105deg,#ffda88 0%,#ffb13b 48%,#ed741f 100%);
-  box-shadow:0 9px 30px rgba(238,117,31,.24),inset 0 1px rgba(255,255,255,.62);
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  width:100%;padding:17px 19px;border:1px solid var(--neo);border-radius:0;
+  clip-path:none;background:var(--neo);color:#10170d;font-size:14px;
+  font-style:normal;font-weight:950;letter-spacing:2.5px;
+  box-shadow:5px 5px 0 rgba(200,241,105,.16);transition:.18s ease;
 }
-.btn:before{
-  content:"";position:absolute;inset:0 auto 0 -35%;width:24%;
-  transform:skewX(-22deg);
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);
-  transition:left .45s ease;
-}
-.btn:hover:before{left:120%}
-.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
-.btn:focus-visible,.wf-tab:focus-visible,.pick:focus-visible,
-.maps button:focus-visible,.seg button:focus-visible,
-.mp button:focus-visible,#keylist button:focus-visible,#keyreset:focus-visible{
-  outline:2px solid #ffe0a0;outline-offset:3px;
+.btn i{font-style:normal;font-size:22px}
+.btn:hover{transform:translate(-2px,-2px);filter:none;box-shadow:8px 8px 0 rgba(200,241,105,.2);background:#d9ff87}
+.btn:active{transform:translate(0,0)}
+#lockmsg{color:#ff9a79;min-height:16px;margin-top:8px;font-size:11px}
+.hero-footnote{font-size:9px;letter-spacing:1.8px;color:#77867b;margin-top:14px}
+.hero-footnote span{color:var(--neo);padding:0 5px}
+.menu-workspace{
+  display:grid;grid-template-columns:190px minmax(360px,1fr) minmax(220px,280px);
+  gap:26px;padding:26px 0 20px;min-height:410px;
 }
 .wf-tabs{
-  gap:4px;margin:12px 0 16px;padding:5px;
-  border:1px solid rgba(255,220,170,.12);
-  background:rgba(0,0,0,.38);border-radius:5px;
+  display:flex;flex-direction:column;gap:5px;margin:0;padding:0;
+  align-self:start;background:transparent;border:0;border-radius:0;
 }
 .wf-tab{
-  position:relative;padding:11px 5px;
-  color:#a99b88;font-size:10px;letter-spacing:1.05px;
-  border-radius:3px;
+  display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+  padding:15px 13px;border:1px solid transparent;border-radius:0;
+  color:#89978d;background:rgba(255,255,255,.018);
+  font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
+  transition:all .16s ease;
 }
+.wf-tab span{font-size:9px;color:#65746a;letter-spacing:1px}
+.wf-tab:hover{color:#eff5ed;background:rgba(255,255,255,.045);border-color:var(--line)}
 .wf-tab.active{
-  color:#ffe0a0;
-  background:linear-gradient(180deg,rgba(255,177,59,.19),rgba(255,122,24,.07));
-  box-shadow:inset 0 0 0 1px rgba(255,190,92,.34);
+  color:var(--neo);background:linear-gradient(90deg,var(--neo-dim),rgba(200,241,105,.015));
+  border:1px solid rgba(200,241,105,.25);box-shadow:inset 3px 0 var(--neo);
 }
-.wf-tab.active:after{
-  content:"";position:absolute;left:25%;right:25%;bottom:-1px;height:2px;
-  background:var(--acc);box-shadow:0 0 9px rgba(255,177,59,.7);
+.wf-tab.active span{color:var(--neo)}
+.wf-scroll{
+  min-height:0;max-height:calc(100vh - 370px);overflow-y:auto;padding:0 12px 12px 0;
+  scrollbar-width:thin;scrollbar-color:rgba(200,241,105,.38) transparent;
 }
-.wf-scroll{padding:2px 8px 8px 1px;scrollbar-gutter:stable}
+.wf-scroll::-webkit-scrollbar{width:4px}
+.wf-scroll::-webkit-scrollbar-thumb{background:rgba(200,241,105,.4)}
+.wf-pane{display:none;animation:wfFade .2s ease}
+.wf-pane.active{display:block}
+.pane-heading{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+  padding:0 0 18px;margin-bottom:18px;border-bottom:1px solid var(--line);
+}
+.pane-code{font-size:9px;letter-spacing:2.4px;color:var(--neo);font-weight:800}
+.pane-heading h2{font-size:24px;letter-spacing:-.7px;font-weight:800;margin-top:6px;color:#edf2e9}
+.pane-mark{font-size:9px;letter-spacing:2px;color:#6e7d72;border:1px solid var(--line);padding:6px 8px}
 .sec{
-  margin:8px 0 12px;color:#ffc15a;
-  font-size:10px;letter-spacing:3px;
+  display:flex;align-items:center;gap:10px;margin:18px 0 12px;
+  color:#9cac9e;font-size:9px;letter-spacing:2.4px;font-weight:900;
 }
-.sec:before{
-  content:"";width:4px;height:12px;background:var(--acc);
-  box-shadow:0 0 10px rgba(255,177,59,.45);
-}
+.sec:before{content:"";width:13px;height:2px;background:var(--neo)}
+.sec:after{content:"";height:1px;flex:1;background:var(--line)}
 .wf-card{
-  padding:15px;margin-bottom:16px;
-  border-radius:5px;border-color:rgba(255,220,170,.12);
-  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.014));
-  box-shadow:inset 0 1px rgba(255,255,255,.025),0 10px 24px rgba(0,0,0,.12);
+  margin-bottom:14px;padding:16px;border:1px solid var(--line);
+  border-radius:0;background:rgba(16,23,25,.82);
+  box-shadow:inset 0 1px rgba(255,255,255,.025);
 }
-.picks,.maps{gap:9px}
+.picks{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pick{
-  min-height:160px;padding:12px;
-  border-radius:5px;border-color:rgba(255,220,170,.13);
-  background:linear-gradient(155deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  min-width:0;padding:12px;border:1px solid var(--line);border-radius:0;
+  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  transition:background .16s,border-color .16s,transform .16s;
 }
-.pick:hover{border-color:rgba(255,204,130,.48);box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.pick:hover{transform:translateY(-2px);border-color:rgba(200,241,105,.45);background:rgba(200,241,105,.055)}
 .pick.on{
-  border-color:#ffbf59;
-  background:linear-gradient(155deg,rgba(255,177,59,.19),rgba(255,122,24,.045));
-  box-shadow:inset 0 0 0 1px rgba(255,177,59,.28),0 8px 24px rgba(0,0,0,.25);
+  border-color:var(--neo);border-radius:0;
+  background:linear-gradient(145deg,rgba(200,241,105,.12),rgba(200,241,105,.025));
+  box-shadow:inset 0 0 0 1px rgba(200,241,105,.16);
 }
-.pick img{height:74px;margin-bottom:3px}
-.pick b{font-size:12px;letter-spacing:1px}
-.pick small{font-size:10px;color:#b9aa94}
-.stat{font-size:9.5px;color:#cfc2b0}
+.pick.on:before{content:"EQUIPPED";top:7px;right:7px;background:var(--neo);color:#11180d;border-radius:0;font-size:8px}
+.pick img{height:66px;filter:grayscale(.35) brightness(1.45) drop-shadow(0 5px 8px #000b)}
+.pick b{font-size:12px;letter-spacing:1px;color:#eef3ec}
+.pick small{color:#849389;font-size:10px}
+.stat{font-size:9px;color:#aab7ac}
 .stat span{width:58px}
-.stat i{background:rgba(255,255,255,.1)}
+.stat i{height:3px;background:rgba(255,255,255,.1);border-radius:0}
+.stat i:after{background:var(--neo);border-radius:0}
+.maps{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .maps button{
-  min-height:74px;border-radius:5px;
-  border-color:rgba(255,220,170,.13);
-  background:linear-gradient(145deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  min-height:90px;padding:13px;text-align:left;border:1px solid var(--line);
+  border-radius:0;background:rgba(255,255,255,.025);color:#e4ece4;
 }
-.maps button.on{border-color:#ffbf59;color:#ffdc9b}
+.maps button:hover{border-color:rgba(200,241,105,.45);background:rgba(200,241,105,.045)}
+.maps button.on{border-color:var(--neo);border-radius:0;background:var(--neo-dim);box-shadow:inset 0 -2px var(--neo);color:var(--neo)}
 .maps b{font-size:11px;letter-spacing:1.2px}
-.maps small{color:#b4a58f}
-.set{margin:11px 0;color:#e8ddce}
-.set input[type="range"]{accent-color:#ffb13b}
-.seg{background:rgba(0,0,0,.38);border-color:rgba(255,220,170,.13)}
-.seg button{padding:7px 5px}
-.seg button.on{background:linear-gradient(135deg,#ffd27a,#f49a36);color:#211306}
-#keylist{gap:7px 10px}
-#keylist div{padding:7px 9px;border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.025)}
-#keylist button{border-color:rgba(255,190,92,.22);background:rgba(255,177,59,.07)}
-.mp input{border-color:rgba(255,220,170,.15);background:rgba(0,0,0,.42)}
-.mp input:focus{box-shadow:0 0 0 3px rgba(255,177,59,.1)}
-.mp button,#mpcopy{background:rgba(255,177,59,.12)}
-.credit{color:#93836d;letter-spacing:.15px}
+.maps small{font-size:10px;line-height:1.45;color:#8e9d92}
+.set{display:grid;grid-template-columns:165px minmax(0,1fr) 42px;gap:12px;margin:12px 0;color:#d4ded5;font-size:12px}
+.set input[type=range]{accent-color:var(--neo)}
+.set b{color:var(--neo);font-variant-numeric:tabular-nums}
+.seg{gap:3px;padding:3px;border:1px solid var(--line);border-radius:0;background:#080d0e}
+.seg button{padding:7px 5px;border-radius:0;color:#94a398;font-size:9px;letter-spacing:.7px}
+.seg button:hover{color:#fff;background:rgba(255,255,255,.06)}
+.seg button.on{background:var(--neo);color:#11180d}
+#keylist{gap:6px 8px}
+#keylist div{padding:8px;border:1px solid var(--line);border-radius:0;background:rgba(255,255,255,.02);font-size:11px}
+#keylist button{border:1px solid rgba(200,241,105,.25);border-radius:0;background:var(--neo-dim);color:var(--neo);font-size:10px}
+#keylist button.on{background:var(--neo);color:#10170d}
+.keyhint{color:#8e9d92;font-size:11px}
+#keymsg{color:var(--neo);font-size:11px}
+#keyreset{padding:9px 12px;border:1px solid var(--line);border-radius:0;background:rgba(255,255,255,.04);color:#c9d4ca;font-size:10px;letter-spacing:1px}
+#keyreset:hover{border-color:var(--neo);color:var(--neo)}
+.mp{gap:10px}
+.mprow{gap:8px}
+.mp input{
+  min-width:0;padding:12px;border:1px solid var(--line);border-radius:0;
+  background:#080d0e;color:#eef3ec;font-size:12px;outline:none;
+}
+.mp input:focus{border-color:var(--neo);box-shadow:0 0 0 2px rgba(200,241,105,.08)}
+.mp button,#mpcopy{
+  padding:10px 12px;border:1px solid rgba(200,241,105,.35);border-radius:0;
+  background:var(--neo-dim);color:var(--neo);font-size:10px;letter-spacing:1px;
+}
+.mp button:hover,#mpcopy:hover{background:rgba(200,241,105,.22)}
+#mpstat{color:#8e9d92;font-size:11px;line-height:1.6}
+#mpstat.ok{color:#c8f169}#mpstat.bad{color:#ff927c}
+#mproom{border:1px solid var(--neo);border-radius:0;background:rgba(200,241,105,.06)}
+#mproom small,#roomtag small{color:#9eae9f}
+#mproom .code{color:var(--neo)}
+#menu .right{display:block;padding:0;align-self:start}
+.briefing-card{
+  min-height:260px;padding:16px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(19,29,29,.94),rgba(10,15,16,.8));
+  position:relative;overflow:hidden;
+}
+.briefing-card:after{
+  content:"";position:absolute;width:170px;height:170px;right:-65px;bottom:-75px;
+  border:1px solid rgba(200,241,105,.17);border-radius:50%;
+  box-shadow:0 0 0 18px rgba(200,241,105,.025),0 0 0 38px rgba(200,241,105,.02);
+  pointer-events:none;
+}
+.briefing-top{display:flex;justify-content:space-between;align-items:center;color:#8c9b90;font-size:9px;letter-spacing:1.8px}
+.briefing-top b{color:var(--neo);font-size:8px}
+.briefing-number{margin:24px 0 18px;font-size:43px;line-height:1;font-weight:900;letter-spacing:-2px;color:#e9f0e7}
+.briefing-number span{color:var(--neo);font-size:24px;padding:0 4px}
 #tips{
-  max-width:320px;padding:16px 18px;
-  border-radius:5px;border:1px solid rgba(255,220,170,.16);
-  border-left:3px solid #ffb13b;
-  background:linear-gradient(135deg,rgba(12,10,8,.86),rgba(12,10,8,.66));
+  position:relative;z-index:1;max-width:none;padding:14px 0 0;
+  border:0;border-top:1px solid var(--line);border-radius:0;
+  background:transparent;box-shadow:none;backdrop-filter:none;
+  color:#b6c2b7;font-size:12px;line-height:1.65;
 }
-#tips b{color:#ffc15a;letter-spacing:2.8px}
-@media (max-width:760px){
-  #menu .left{padding:18px 16px 14px}
-  #menu h1{font-size:clamp(42px,12vw,56px)}
-  .wf-tab{font-size:9px;letter-spacing:.7px;padding:10px 3px}
-  .wf-scroll{padding-right:3px}
-  .pick{min-height:150px}
+#tips b{display:block;margin-bottom:7px;color:var(--neo);font-size:9px;letter-spacing:2px}
+.briefing-bottom{position:absolute;left:16px;right:16px;bottom:15px;display:flex;justify-content:space-between;gap:8px;color:#d5dfd4;font-size:8px;letter-spacing:1.3px}
+.briefing-bottom span{color:#75857a}
+.menu-footer{
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:13px 0 0;border-top:1px solid var(--line);
+  color:#64736a;font-size:8px;letter-spacing:1.2px;
 }
-@media (max-height:700px) and (min-width:761px){
-  #menu .left{padding-top:14px;padding-bottom:12px}
-  #menu h1{font-size:42px}
-  .wf-tabs{margin:8px 0 10px}
-  .pick{min-height:145px}
+.menu-footer i{font-style:normal;color:var(--neo);padding:0 5px}
+#roomtag{border-radius:0;background:#0d1414;border-color:var(--neo)}
+@media(max-width:1050px){
+  .menu-workspace{grid-template-columns:155px minmax(300px,1fr);gap:18px}
+  #menu .right{display:none}
 }
+@media(max-width:760px){
+  #menu .left{padding:0 16px 14px}
+  .menu-topline{height:46px;font-size:8px}
+  .server-status span{display:none}
+  #menu .wf-hero{min-height:0;padding:25px 0 20px;gap:18px}
+  #menu h1{font-size:clamp(43px,12vw,65px);letter-spacing:-2.5px}
+  .hero-action{width:42%}
+  .btn{font-size:10px;letter-spacing:1px;padding:13px 10px}
+  .hero-footnote{font-size:7px;letter-spacing:1px}
+  .menu-workspace{display:flex;flex-direction:column;gap:14px;padding:16px 0}
+  .wf-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .wf-tab{display:flex;flex-direction:column;justify-content:center;gap:5px;text-align:center;padding:9px 3px;font-size:8px;letter-spacing:.3px}
+  .wf-tab span{font-size:8px}
+  .wf-scroll{max-height:none;overflow:visible;padding:0 0 10px}
+  .picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .maps{grid-template-columns:1fr}
+  .maps button{min-height:65px}
+  .set{grid-template-columns:1fr;gap:7px}
+  .set b{text-align:left}
+  .menu-footer{font-size:7px}
+  .menu-footer span:last-child{width:100%;line-height:1.5}
+}
+@media(max-width:430px){
+  #menu .wf-hero{align-items:flex-start;flex-direction:column}
+  .hero-action{width:100%}
+  .hero-index{display:none}
+  .wf-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pane-heading h2{font-size:20px}
+  .mprow{flex-direction:column}
+  .mp button{min-height:38px}
+}
+
+/* Nachbesserung: Kopfzeile mit Rand, nur ein Scrollbalken, hellere Waffenbilder */
+.menu-topline{padding:0 4.2vw}
+#menu.command-menu{scrollbar-width:thin;scrollbar-color:rgba(200,241,105,.4) #0b1011}
+#menu .left>.menu-workspace>.wf-scroll{max-height:none;overflow:visible;padding-right:0}
+.pick img{filter:brightness(2.3) drop-shadow(0 5px 8px #000b)}
+.pick.on:before{content:"AKTIV"}
 
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
@@ -531,93 +617,121 @@ html[lang=en] .pick.on:before{content:"ACTIVE"}
 <div id="killcamTag">KILLCAM</div>
 <div id="dead"><div class="box"><small>DU WURDEST GETÖTET</small><h2 id="killer">Getötet</h2><p id="respt">Wiedereinstieg in 3</p></div></div>
 
-<div id="menu">
-  <div class="left">
-    <div class="wf-hero">
-      <div>
-        <div class="wf-kicker">Einsatzbereit · 3D Shooter</div>
-        <h1>WÜSTEN<br>FRONT</h1>
-      </div>
-    </div>
-    <div class="tagline" id="tagline">TEAM-DEATHMATCH · 5 GEGEN 5</div>
-    <p id="sub">Das erste Team mit 40 Abschüssen gewinnt.</p>
-    <button class="btn" id="play">SPIELEN</button>
-    <p id="lockmsg"></p>
-
-    <div class="wf-tabs" role="tablist">
-      <button type="button" class="wf-tab active" data-tab="loadout">Waffen</button>
-      <button type="button" class="wf-tab" data-tab="match">Match</button>
-      <button type="button" class="wf-tab" data-tab="multi">Online</button>
-      <button type="button" class="wf-tab" data-tab="settings">Setup</button>
-      <button type="button" class="wf-tab" data-tab="controls">Tasten</button>
-    </div>
-
-    <div class="wf-scroll">
-      <div class="wf-pane active" data-pane="loadout">
-        <div class="sec">AUSRÜSTUNG</div>
-        <div class="picks">
-          <div class="pick" data-w="ar"><img alt=""><b>M4A1</b><small>Holo-Visier · Allrounder</small><div class="stat"><span>Schaden</span><i style="--v:62%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:75%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:80%"></i></div></div>
-          <div class="pick" data-w="ak"><img alt=""><b>AK-47</b><small>Kimme &amp; Korn · viel Wumms</small><div class="stat"><span>Schaden</span><i style="--v:75%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:62%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:80%"></i></div></div>
-          <div class="pick" data-w="smg"><img alt=""><b>SUOMI KP</b><small>Trommel · sehr schnell</small><div class="stat"><span>Schaden</span><i style="--v:45%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:95%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:45%"></i></div></div>
-          <div class="pick" data-w="grease"><img alt=""><b>M3 GREASE GUN</b><small>Lochvisier · ruhig &amp; stark</small><div class="stat"><span>Schaden</span><i style="--v:65%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:50%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:40%"></i></div></div>
-          <div class="pick" data-w="shotgun"><img alt=""><b>SCHROTFLINTE</b><small>9 Kugeln · nah tödlich</small><div class="stat"><span>Schaden</span><i style="--v:100%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:15%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:15%"></i></div></div>
-          <div class="pick" data-w="sniper"><img alt=""><b>SCHARFSCHÜTZE</b><small>Zielfernrohr · 1 Schuss</small><div class="stat"><span>Schaden</span><i style="--v:100%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:12%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:100%"></i></div></div>
-        </div>
-      </div>
-
-      <div class="wf-pane" data-pane="match">
-        <div class="sec">KARTE</div>
-        <div class="maps" id="mapsel">
-          <button data-v="dorf"><b>WÜSTENDORF</b><small>Lehmhäuser, Container, offene Plätze</small></button>
-          <button data-v="hafen"><b>HAFEN</b><small>Containergassen, Lagerhalle, Kräne</small></button>
-          <button data-v="ruinen"><b>RUINENSTADT</b><small>Zerschossene Häuser, enge Gassen</small></button>
-        </div>
-        <div class="sec" style="margin-top:16px">TEAM &amp; BOTS</div>
-        <div class="wf-card">
-          <div class="set">Dein Team <div class="seg" id="teamsel"><button data-v="a">AUTO</button><button data-v="b">BLAU</button><button data-v="r">ROT</button></div><b></b></div>
-          <label class="set">Bots in deinem Team <input type="range" id="bown" min="0" max="10" step="1"> <b id="bownv"></b></label>
-          <label class="set">Bots bei den Gegnern <input type="range" id="benemy" min="0" max="10" step="1"> <b id="benemyv"></b></label>
-          <div class="set">Bot-Stärke <div class="seg" id="diff"><button data-v="0">LEICHT</button><button data-v="1">NORMAL</button><button data-v="2">SCHWER</button></div><b></b></div>
-        </div>
-      </div>
-
-      <div class="wf-pane" data-pane="multi">
-        <div class="sec">MULTIPLAYER</div>
-        <div class="wf-card mp" id="mpbox">
-          <div class="mprow"><input id="mpname" maxlength="14" placeholder="Dein Name"><button id="mphost">RAUM ERSTELLEN</button></div>
-          <div class="mprow"><input id="mpcode" maxlength="4" placeholder="CODE" style="text-transform:uppercase"><button id="mpjoin">BEITRETEN</button></div>
-          <div id="mproom"><div><small>RAUM-CODE</small><span class="code"></span></div><button id="mpcopy">LINK KOPIEREN</button></div>
-          <p id="mpstat">Spiel mit Freunden: Einer erstellt einen Raum, die anderen geben den Code ein.</p><span id="mpn"></span>
-        </div>
-      </div>
-
-      <div class="wf-pane" data-pane="settings">
-        <div class="sec">EINSTELLUNGEN</div>
-        <div class="wf-card">
-          <label class="set">Maus-Empfindlichkeit <input type="range" id="sens" min="0.2" max="8" step="0.1"> <b id="sensv"></b></label>
-          <label class="set">Beim Zielen <input type="range" id="adssens" min="0.3" max="2" step="0.1"> <b id="adssensv"></b></label>
-          <label class="set">Sichtfeld <input type="range" id="fov" min="60" max="100" step="1"> <b id="fovv"></b></label>
-          <label class="set">Lautstärke <input type="range" id="vol" min="0" max="1.5" step="0.05"> <b id="volv"></b></label>
-          <div class="set">Grafik <div class="seg" id="qual"><button data-v="-1">KARTOFFEL</button><button data-v="0">NIEDRIG</button><button data-v="1">MITTEL</button><button data-v="2">HOCH</button></div><b></b></div>
-          <div class="set">Zielen <div class="seg" id="aim"><button data-v="1">WIE CS2</button><button data-v="0">MIT VISIER</button></div><b></b></div>
-        </div>
-      </div>
-
-      <div class="wf-pane" data-pane="controls">
-        <div class="sec">STEUERUNG</div>
-        <div class="wf-card">
-          <p class="keyhint">Klick auf eine Taste, um sie zu ändern.</p>
-          <div id="keylist"></div>
-          <p id="keymsg"></p>
-          <button id="keyreset">TASTEN ZURÜCKSETZEN</button>
-          <p class="keyhint">Mausrad: Waffe wechseln · Esc halten: Vollbild verlassen</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="credit">Waffenmodelle: Free CC0 Guns &amp; Explosives Pack (3dmodelscc0, CC0) · Teile: Quaternius (CC0)</div>
+<div id="menu" class="command-menu">
+  <div class="menu-topline">
+    <div class="brand-mark"><span class="brand-icon">W</span><span>FIELD OPERATIONS <b>/ 07</b></span></div>
+    <div class="server-status"><i></i> SYSTEM ONLINE <span>EU-CENTRAL</span></div>
   </div>
-  <div class="right"><div id="tips"><b>TIPP</b><span id="tiptext">Geduckt schießen macht dich genauer – und schwerer zu treffen.</span></div></div>
+
+  <div class="left">
+    <header class="wf-hero">
+      <div class="hero-copy">
+        <div class="wf-kicker">TACTICAL COMBAT SIMULATION</div>
+        <h1>WÜSTEN<br>FRONT<span class="title-period">.</span></h1>
+        <div class="tagline" id="tagline">TEAM-DEATHMATCH · 5 GEGEN 5</div>
+        <p id="sub">Das erste Team mit 40 Abschüssen gewinnt.</p>
+      </div>
+      <div class="hero-action">
+        <div class="hero-index">MISSION <b>001</b></div>
+        <button class="btn" id="play"><span>MISSION STARTEN</span><i>↗</i></button>
+        <p id="lockmsg"></p>
+        <div class="hero-footnote">DEPLOYMENT READY <span>///</span> AWAITING PLAYER</div>
+      </div>
+    </header>
+
+    <div class="menu-workspace">
+      <nav class="wf-tabs" role="tablist" aria-label="Menübereiche">
+        <button type="button" class="wf-tab active" data-tab="loadout"><span>01</span> Ausrüstung</button>
+        <button type="button" class="wf-tab" data-tab="match"><span>02</span> Einsatz</button>
+        <button type="button" class="wf-tab" data-tab="multi"><span>03</span> Netzwerk</button>
+        <button type="button" class="wf-tab" data-tab="settings"><span>04</span> System</button>
+        <button type="button" class="wf-tab" data-tab="controls"><span>05</span> Steuerung</button>
+      </nav>
+
+      <main class="wf-scroll">
+        <div class="wf-pane active" data-pane="loadout">
+          <div class="pane-heading"><div><span class="pane-code">LOADOUT CONFIGURATION / 01</span><h2>Ausrüstung wählen</h2></div><span class="pane-mark">ARMORY</span></div>
+          <div class="sec">VERFÜGBARE WAFFEN</div>
+          <div class="picks">
+            <div class="pick" data-w="ar"><img alt=""><b>M4A1</b><small>Holo-Visier · Allrounder</small><div class="stat"><span>Schaden</span><i style="--v:62%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:75%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:80%"></i></div></div>
+            <div class="pick" data-w="ak"><img alt=""><b>AK-47</b><small>Kimme &amp; Korn · viel Wumms</small><div class="stat"><span>Schaden</span><i style="--v:75%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:62%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:80%"></i></div></div>
+            <div class="pick" data-w="smg"><img alt=""><b>SUOMI KP</b><small>Trommel · sehr schnell</small><div class="stat"><span>Schaden</span><i style="--v:45%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:95%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:45%"></i></div></div>
+            <div class="pick" data-w="grease"><img alt=""><b>M3 GREASE GUN</b><small>Lochvisier · ruhig &amp; stark</small><div class="stat"><span>Schaden</span><i style="--v:65%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:50%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:40%"></i></div></div>
+            <div class="pick" data-w="shotgun"><img alt=""><b>SCHROTFLINTE</b><small>9 Kugeln · nah tödlich</small><div class="stat"><span>Schaden</span><i style="--v:100%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:15%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:15%"></i></div></div>
+            <div class="pick" data-w="sniper"><img alt=""><b>SCHARFSCHÜTZE</b><small>Zielfernrohr · 1 Schuss</small><div class="stat"><span>Schaden</span><i style="--v:100%"></i></div><div class="stat"><span>Feuerrate</span><i style="--v:12%"></i></div><div class="stat"><span>Reichweite</span><i style="--v:100%"></i></div></div>
+          </div>
+        </div>
+
+        <div class="wf-pane" data-pane="match">
+          <div class="pane-heading"><div><span class="pane-code">MISSION PARAMETERS / 02</span><h2>Einsatz konfigurieren</h2></div><span class="pane-mark">DEPLOY</span></div>
+          <div class="sec">EINSATZGEBIET</div>
+          <div class="maps" id="mapsel">
+            <button data-v="dorf"><b>WÜSTENDORF</b><small>Lehmhäuser, Container, offene Plätze</small></button>
+            <button data-v="hafen"><b>HAFEN</b><small>Containergassen, Lagerhalle, Kräne</small></button>
+            <button data-v="ruinen"><b>RUINENSTADT</b><small>Zerschossene Häuser, enge Gassen</small></button>
+          </div>
+          <div class="sec" style="margin-top:22px">TEAM &amp; KI-KONFIGURATION</div>
+          <div class="wf-card">
+            <div class="set">Dein Team <div class="seg" id="teamsel"><button data-v="a">AUTO</button><button data-v="b">BLAU</button><button data-v="r">ROT</button></div><b></b></div>
+            <label class="set">Bots in deinem Team <input type="range" id="bown" min="0" max="10" step="1"> <b id="bownv"></b></label>
+            <label class="set">Bots bei den Gegnern <input type="range" id="benemy" min="0" max="10" step="1"> <b id="benemyv"></b></label>
+            <div class="set">Bot-Stärke <div class="seg" id="diff"><button data-v="0">LEICHT</button><button data-v="1">NORMAL</button><button data-v="2">SCHWER</button></div><b></b></div>
+          </div>
+        </div>
+
+        <div class="wf-pane" data-pane="multi">
+          <div class="pane-heading"><div><span class="pane-code">NETWORK SERVICES / 03</span><h2>Mit Freunden spielen</h2></div><span class="pane-mark">ONLINE</span></div>
+          <div class="sec">MULTIPLAYER-VERBINDUNG</div>
+          <div class="wf-card mp" id="mpbox">
+            <div class="mprow"><input id="mpname" maxlength="14" placeholder="Dein Name"><button id="mphost">RAUM ERSTELLEN</button></div>
+            <div class="mprow"><input id="mpcode" maxlength="4" placeholder="CODE" style="text-transform:uppercase"><button id="mpjoin">BEITRETEN</button></div>
+            <div id="mproom"><div><small>RAUM-CODE</small><span class="code"></span></div><button id="mpcopy">LINK KOPIEREN</button></div>
+            <p id="mpstat">Spiel mit Freunden: Einer erstellt einen Raum, die anderen geben den Code ein.</p><span id="mpn"></span>
+          </div>
+        </div>
+
+        <div class="wf-pane" data-pane="settings">
+          <div class="pane-heading"><div><span class="pane-code">SYSTEM PREFERENCES / 04</span><h2>Spiel einstellen</h2></div><span class="pane-mark">OPTIONS</span></div>
+          <div class="sec">STEUERUNG &amp; PERFORMANCE</div>
+          <div class="wf-card">
+            <label class="set">Maus-Empfindlichkeit <input type="range" id="sens" min="0.2" max="8" step="0.1"> <b id="sensv"></b></label>
+            <label class="set">Beim Zielen <input type="range" id="adssens" min="0.3" max="2" step="0.1"> <b id="adssensv"></b></label>
+            <label class="set">Sichtfeld <input type="range" id="fov" min="60" max="100" step="1"> <b id="fovv"></b></label>
+            <label class="set">Lautstärke <input type="range" id="vol" min="0" max="1.5" step="0.05"> <b id="volv"></b></label>
+            <div class="set">Grafik <div class="seg" id="qual"><button data-v="-1">KARTOFFEL</button><button data-v="0">NIEDRIG</button><button data-v="1">MITTEL</button><button data-v="2">HOCH</button></div><b></b></div>
+            <div class="set">Zielen <div class="seg" id="aim"><button data-v="1">WIE CS2</button><button data-v="0">MIT VISIER</button></div><b></b></div>
+          </div>
+        </div>
+
+        <div class="wf-pane" data-pane="controls">
+          <div class="pane-heading"><div><span class="pane-code">INPUT MAPPING / 05</span><h2>Tastenbelegung</h2></div><span class="pane-mark">KEYBINDINGS</span></div>
+          <div class="sec">STEUERUNG</div>
+          <div class="wf-card">
+            <p class="keyhint">Klick auf eine Taste, um sie zu ändern.</p>
+            <div id="keylist"></div>
+            <p id="keymsg"></p>
+            <button id="keyreset">TASTEN ZURÜCKSETZEN</button>
+            <p class="keyhint">Mausrad: Waffe wechseln · Esc halten: Vollbild verlassen</p>
+          </div>
+        </div>
+      </main>
+
+      <aside class="right">
+        <div class="briefing-card">
+          <div class="briefing-top"><span>INTEL / FIELD NOTE</span><b>● LIVE</b></div>
+          <div class="briefing-number">01<span>—</span>05</div>
+          <div id="tips"><b>TIPP</b><span id="tiptext">Geduckt schießen macht dich genauer – und schwerer zu treffen.</span></div>
+          <div class="briefing-bottom">WÜSTENFRONT <span>TACTICAL DIVISION</span></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="menu-footer">
+      <span>© WÜSTENFRONT <i>/</i> FIELD OPERATIONS</span>
+      <span>BUILD 0.22 <i>/</i> ALL SYSTEMS NOMINAL</span>
+      <span>Waffenmodelle: Free CC0 Guns &amp; Explosives Pack (3dmodelscc0, CC0) · Teile: Quaternius (CC0)</span>
+    </footer>
+  </div>
 </div>
 <div id="loading"><h1>WÜSTENFRONT</h1><div class="bar"><i></i></div></div>
 <script>
